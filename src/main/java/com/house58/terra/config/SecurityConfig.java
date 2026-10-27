@@ -23,10 +23,10 @@ import java.util.stream.Collectors;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    public static final String RECEPCIONISTA = "Recepcionista";
-    public static final String AUXILIAR = "Auxiliar";
-    public static final String TERAPEUTA = "Terapeuta";
-    public static final String ADMIN = "administrador";
+    public static final String RECEPCIONIST = "RECEPCIONIST";
+    public static final String ADMINASSISTANT = "ADMINASSISTANT";
+    public static final String TERAPIST = "TERAPIST";
+    public static final String ADMIN = "ADMIN";
     private final JwtConverter jwtConverter;
 
     public SecurityConfig(JwtConverter jwtConverter) {
@@ -45,38 +45,40 @@ public class SecurityConfig {
 
         return http.build();*/
         http.authorizeHttpRequests((authz) ->
-                authz.requestMatchers(HttpMethod.GET, "/api/anamnesis/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/contract/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/healthinsurance/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/modality/").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/checking/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/register-appointment/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/patient/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/responsible/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/prontuario/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/session/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/shedule/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/therapy/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/team/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/user/**").hasAnyRole(ADMIN, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/anamnesis/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/contract/**").denyAll()
-                        .requestMatchers(HttpMethod.GET, "/api/healthinsurance/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/service-package/**").hasAnyRole(ADMIN)
-                        .requestMatchers(HttpMethod.POST, "/api/modality/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.GET, "/api/service-package/**").hasAnyRole(ADMIN)
-                        .requestMatchers(HttpMethod.POST, "/api/checking/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/register-appointment/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/healthinsurance/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/patient/**").hasAnyRole( RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/responsible/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/prontuario/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/session/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/shedule/**").hasAnyRole(ADMIN,AUXILIAR, TERAPEUTA, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/therapy/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/team/**").hasAnyRole(ADMIN,AUXILIAR, RECEPCIONISTA)
-                        .requestMatchers(HttpMethod.POST, "/api/user/**").hasAnyRole(ADMIN, TERAPEUTA, RECEPCIONISTA)
-                        .anyRequest().authenticated());
+                authz.requestMatchers(HttpMethod.GET, "/anamnesis/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/contract/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/healthinsurance/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/modality/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/checking/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/register-appointment/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/patient/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/patient/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/responsible/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/prontuario/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/session/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/schedule/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/therapy/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/team/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/anamnesis/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/contract/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/healthinsurance/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/service-package/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/modality/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/service-package/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/checking/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/register-appointment/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/healthinsurance/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/patient/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/responsible/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/prontuario/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/session/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/session/registerSession/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/schedule/**/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/schedule/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/therapy/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/team/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST));
 
         http.sessionManagement(sess -> sess.sessionCreationPolicy(
                 SessionCreationPolicy.STATELESS));

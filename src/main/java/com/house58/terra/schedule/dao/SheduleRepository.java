@@ -23,6 +23,9 @@ public interface SheduleRepository extends JpaRepository<SShedule, UUID> {
     @Query("SELECT u FROM SShedule u WHERE u.status = true ")
     List<SShedule> findSheduleActive();
 
+    @Query("SELECT u FROM SShedule u  WHERE u.status = true AND u.therapist.email like  CONCAT('%',:therapist,'%')  ")
+    List<SShedule> findSheduleActiveByTerapist(@Param("therapist") String therapist);
+
     @Query("SELECT u FROM SShedule u WHERE u.contract = %:contract% and u.therapy = %:therapy% and u.sessionIdEnum = %:session% ")
     SShedule findSheduleBySessionIdEnum(@Param("contract") UUID contractId, @Param("therapy") UUID therapyId, @Param("session") String session);
 

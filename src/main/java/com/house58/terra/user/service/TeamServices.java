@@ -26,7 +26,6 @@ public class TeamServices {
     }
 
     public Team save(Team team) throws Exception {
-
         Optional<Team> t;
         Team teamNow;
         if(null != team.getId() ){
@@ -59,8 +58,9 @@ public class TeamServices {
         teamNow.setTherapies(team.getTherapies());
         teamNow.setContractType(team.getContractType());
         teamNow.setRemuneration(team.getRemuneration());
+        teamNow.setEmail(team.getEmail());
         teamNow.setLastModify(Timestamp.from(Instant.now()));
-        System.out.println(teamNow);
+        System.out.println(teamNow.getEmail());
         return this.teamRepository.save(teamNow);
     }
 

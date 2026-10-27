@@ -18,6 +18,7 @@ import com.house58.terra.therapy.dao.TherapyRepository;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.dao.TeamRepository;
 import com.house58.terra.user.entity.Team;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -134,6 +135,10 @@ public class RegisterShedule {
 
     public  List<SShedule> getActiveSchedule(){
         return this.sheduleRepository.findSheduleActive();
+    }
+
+    public  List<SShedule> getActiveScheduleByTerapist(Jwt jwt){
+        return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString());
     }
 
     public List<ScheduleDTO> getScheduleOrientedPeerTherapist(String contractId){

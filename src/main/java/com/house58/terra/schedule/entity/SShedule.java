@@ -25,7 +25,7 @@ public class SShedule {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "therapy_id")
     private Therapy therapy;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "therapist_id")
     private Team therapist;
     @ManyToOne(fetch = FetchType.LAZY)

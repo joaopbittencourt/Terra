@@ -57,7 +57,7 @@ public class RegisterSession {
 
 
     public Session registerSession(ClinicalEncounterDTO clinicalEncounterDTO, Jwt jwt){
-        System.out.println(clinicalEncounterDTO.sscheduleId());
+
         SShedule shedule1 = this.sheduleRepository.getById(UUID.fromString(clinicalEncounterDTO.sscheduleId()));
 
         if(shedule1 == null){
@@ -67,14 +67,24 @@ public class RegisterSession {
         if(shedule1.getContract() == null || !shedule1.getContract().getStatus()){
             throw new RuntimeException("Contrato inativo ou inexistente");
         }
-        System.out.println(jwt.getClaim("preferred_username").toString());
-        if(!shedule1.getTherapist().getEmail().equals(jwt.getClaim("preferred_username"))){
+        Team team = this.teamRepository.getById(shedule1.getTherapist().getId());
+        System.out.println(team);
+        System.out.println(team.getEmail());
+        boolean otherTeam = false;
+        if(!team.getEmail().equals(jwt.getClaim("preferred_username"))){
 
+            team = this.teamRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
+
+            if(!team.getActive()){
+                throw new RuntimeException("Terapeuta invalido");
+            }
+
+            otherTeam = true;
         }
         Contract contract = this.contractRepository.getById(shedule1.getContract().getId());
         Session session = new Session();
         session.setShedule(shedule1);
-        session.setDescription(clinicalEncounterDTO.description());
+        session.setDescription((otherTeam ? team.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
         session.setDate( clinicalEncounterDTO.date() != null ? clinicalEncounterDTO.date() : this.getDateBySessionEnum(shedule1.getSessionIdEnum()));
         session.setCreatedAt(Timestamp.from(Instant.now()));
         session.setUpdatedAt(Timestamp.from(Instant.now()));

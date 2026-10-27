@@ -10,8 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TeamRepository extends JpaRepository<Team, UUID> {
-    /*
-    @Query("SELECT u.shedules FROM Team u WHERE u =:therapist")
-    String findSesionIdEnumByTherapist(@Param("therapist") Team therapist);
-    */
+
+    @Query("SELECT u FROM Team u WHERE u.email like CONCAT('%',:therapist,'%') ORDER BY u.id LIMIT 1")
+    Team findTeamByEmail(@Param("therapist") String therapist);
 }

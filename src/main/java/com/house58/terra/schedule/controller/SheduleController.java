@@ -12,6 +12,9 @@ import com.house58.terra.schedule.service.StartShedule;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.core.MediaType;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -39,10 +42,16 @@ public class SheduleController {
             @RequestBody List<DataTherapyPatienteDTO> dataTherapyPatienteDTOList){
         return this.registerShedule.register(contractId, dataTherapyPatienteDTOList);
     }
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST', 'TERAPIST')")
     @GetMapping("/active")
-    private List<SShedule> getSSchedule(){
+    private List<SShedule> getSSchedule(@AuthenticationPrincipal Jwt jwt){
         return this.registerShedule.getActiveSchedule();
+    }
+    @PreAuthorize("hasRole('TERAPIST')")
+    @GetMapping("/active-terapist")
+    private List<SShedule> getSScheduleByTerapist(@AuthenticationPrincipal Jwt jwt){
+
+        return this.registerShedule.getActiveScheduleByTerapist(jwt);
     }
 
     @GetMapping("/contract/{contractId}/peer-therapist")

@@ -9,7 +9,8 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.*;
 
-@Entity(name = "therapist")
+@Entity
+@Table(name = "therapist")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Team extends User{
     //public class Team {
@@ -17,7 +18,7 @@ public class Team extends User{
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @Column(name = "document", unique = true, nullable = false)
+    @Column(name = "document", unique = true, nullable = true)
     private String cpf;
     @Column(name = "username", unique = true, nullable = false)
     private String username;
