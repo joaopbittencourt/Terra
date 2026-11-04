@@ -19,7 +19,7 @@ public class TeamController {
     }
 
     @GetMapping()
-    private List<Team> save(){
+    private List<Team> finmdAll(){
         return this.teamServices.findAll();
     }
 

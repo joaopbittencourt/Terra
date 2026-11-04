@@ -15,6 +15,7 @@ import com.house58.terra.user.dao.TeamRepository;
 import com.house58.terra.user.entity.Team;
 import com.house58.terra.user.entity.User;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -24,10 +25,8 @@ import com.house58.terra.config.JwtConverter;
 import java.sql.Timestamp;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class RegisterSession {
@@ -38,13 +37,14 @@ public class RegisterSession {
     private final TherapyRepository therapyRepository;
     private final TeamRepository teamRepository;
     private final ContractRepository contractRepository;
+    private final SecurityContextHolder sch;
 
     public RegisterSession(PatientRepository patientRepository,
                            SessionRepository sessionRepository,
                            SheduleRepository sheduleRepository,
                            TherapyRepository therapyRepository,
                            TeamRepository teamRepository,
-                           ContractRepository contractRepository) {
+                           ContractRepository contractRepository, SecurityContextHolder sch) {
         this.patientRepository = patientRepository;
         this.sessionRepository = sessionRepository;
         this.sheduleRepository = sheduleRepository;
@@ -52,6 +52,7 @@ public class RegisterSession {
         this.teamRepository = teamRepository;
         this.contractRepository = contractRepository;
 
+        this.sch = sch;
     }
 
 
@@ -68,14 +69,16 @@ public class RegisterSession {
             throw new RuntimeException("Contrato inativo ou inexistente");
         }
         Team team = this.teamRepository.getById(shedule1.getTherapist().getId());
-        System.out.println(team);
-        System.out.println(team.getEmail());
+
         boolean otherTeam = false;
-        if(!team.getEmail().equals(jwt.getClaim("preferred_username"))){
+        boolean idAmin = this.getRealmRolesDoUsuarioAtual().contains("ADMIN");
+        if(!idAmin && !team.getEmail().equals(jwt.getClaim("preferred_username"))){
 
             team = this.teamRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
 
-            if(!team.getActive()){
+
+
+            if(null == team || !team.getActive()){
                 throw new RuntimeException("Terapeuta invalido");
             }
 
@@ -84,7 +87,12 @@ public class RegisterSession {
         Contract contract = this.contractRepository.getById(shedule1.getContract().getId());
         Session session = new Session();
         session.setShedule(shedule1);
-        session.setDescription((otherTeam ? team.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
+        if(idAmin){
+            session.setDescription(jwt.getClaim("preferred_username")+ "(INTERNO): " +clinicalEncounterDTO.description());
+        }else{
+            session.setDescription((otherTeam ? team.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
+        }
+
         session.setDate( clinicalEncounterDTO.date() != null ? clinicalEncounterDTO.date() : this.getDateBySessionEnum(shedule1.getSessionIdEnum()));
         session.setCreatedAt(Timestamp.from(Instant.now()));
         session.setUpdatedAt(Timestamp.from(Instant.now()));
@@ -147,5 +155,21 @@ public class RegisterSession {
             throw new RuntimeException("Contrato não encontrado");
 
         return this.sessionRepository.getSessionDTOByContract(contract);
+    }
+
+    public List<String> getRealmRolesDoUsuarioAtual() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return List.of(); // Retorna vazio se não houver usuário autenticado
+        }
+
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+
+        return authorities.stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(role -> role.startsWith("ROLE_")) // Convenção padrão do Spring
+                .map(role -> role.replace("ROLE_", ""))
+                .collect(Collectors.toList());
     }
 }

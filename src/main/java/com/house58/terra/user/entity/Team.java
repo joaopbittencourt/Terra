@@ -1,18 +1,26 @@
 package com.house58.terra.user.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.house58.terra.common.entity.AbstractAuditingEntity;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.enumm.BillingEnum;
 import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 
 @Entity
 @Table(name = "therapist")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class Team extends User{
+public class Team extends User implements Serializable {
     //public class Team {
 
     @Id
@@ -39,6 +47,7 @@ public class Team extends User{
 
     @OneToMany
     private List<SShedule> shedules;
+
 
 
     private BillingEnum contractType;
@@ -211,6 +220,5 @@ public class Team extends User{
         this.therapies.remove(therapy);
         therapy.getTeams().remove(this);
     }
-
 
 }

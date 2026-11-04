@@ -2,6 +2,7 @@ package com.house58.terra.schedule.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.house58.terra.common.entity.AbstractAuditingEntity;
 import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.entity.Therapy;
@@ -14,7 +15,7 @@ import java.util.Date;
 import java.util.UUID;
 
 @Entity(name ="session")
-public class Session {
+public class Session extends AbstractAuditingEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

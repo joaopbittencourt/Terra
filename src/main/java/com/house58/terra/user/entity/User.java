@@ -1,13 +1,15 @@
 package com.house58.terra.user.entity;
 
+import com.house58.terra.common.entity.AbstractAuditingEntity;
 import jakarta.persistence.*;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.Date;
 import java.util.UUID;
+
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 @Entity(name = "user_operator")
-public class User {
+public class User extends AbstractAuditingEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -19,7 +21,6 @@ public class User {
     private String preferredTheme;
     private Boolean status;
     private Timestamp lastModify;
-
 
     public String getKeycloakId() {
         return keycloakId;

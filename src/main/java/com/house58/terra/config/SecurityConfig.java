@@ -58,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/session/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/schedule/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/therapy/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/therapy/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/team/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/anamnesis/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
