@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.common.entity.AbstractAuditingEntity;
 import com.house58.terra.contract.entity.Contract;
+import com.house58.terra.finance.entity.TherapistMonthlyClosing;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.entity.Team;
@@ -12,6 +13,7 @@ import jakarta.transaction.Transactional;
 
 import java.sql.Timestamp;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Entity(name ="session")
@@ -26,6 +28,9 @@ public class Session extends AbstractAuditingEntity {
     @JsonIgnore
     private SShedule shedule;
     private Boolean status;
+
+    @OneToMany
+    private List<TherapistMonthlyClosing> therapistMonthlyClosingList;
     @Lob
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
@@ -86,5 +91,13 @@ public class Session extends AbstractAuditingEntity {
 
     public void setDate(Timestamp date) {
         this.date = date;
+    }
+
+    public List<TherapistMonthlyClosing> getTherapistMonthlyClosingList() {
+        return therapistMonthlyClosingList;
+    }
+
+    public void setTherapistMonthlyClosingList(List<TherapistMonthlyClosing> therapistMonthlyClosingList) {
+        this.therapistMonthlyClosingList = therapistMonthlyClosingList;
     }
 }

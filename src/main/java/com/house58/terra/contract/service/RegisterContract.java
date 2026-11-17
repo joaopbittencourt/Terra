@@ -50,6 +50,7 @@ public class RegisterContract {
         contract.setPatient(patient);
         contract.setHealthInsurance(healthInsurance);
         contract.setModality(modality);
+        contract.setStatus(Boolean.TRUE);
         return  this.contractRepository.save(contract);
 
     }

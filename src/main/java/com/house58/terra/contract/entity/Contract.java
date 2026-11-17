@@ -12,6 +12,7 @@ import com.house58.terra.therapy.entity.Therapy;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -40,6 +41,9 @@ public class Contract implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private Patient patient;
+
+    private BigDecimal value;
+
 
     @OneToMany(mappedBy="contract", fetch = FetchType.LAZY)
     @JsonIgnore
@@ -134,5 +138,13 @@ public class Contract implements Serializable {
 
     public void setModality(Modality modality) {
         this.modality = modality;
+    }
+
+    public BigDecimal getValue() {
+        return value;
+    }
+
+    public void setValue(BigDecimal value) {
+        this.value = value;
     }
 }

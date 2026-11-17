@@ -66,6 +66,11 @@ public class SheduleController {
         return this.registerShedule.getByContract(contractId);
     }
 
+    @GetMapping("/contract/{contractId}/suspended")
+    private List<SShedule> getSScheduleSuspended(@PathVariable String contractId){
+        return this.registerShedule.getSuspendedSchedule(contractId);
+    }
+
     @DeleteMapping("/delete-schedule")
     private SShedule delete(@RequestBody SShedule shedule){
        // shedule.setStatus(false);

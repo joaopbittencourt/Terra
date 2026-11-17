@@ -1,9 +1,9 @@
 package com.house58.terra.schedule.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.common.entity.AbstractAuditingEntity;
 import com.house58.terra.contract.entity.Contract;
+import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 
 import com.house58.terra.therapy.entity.Therapy;
@@ -43,7 +43,7 @@ public class SShedule extends AbstractAuditingEntity {
 
     private Timestamp updatedAt;
 
-    private Boolean status;
+    private ScheduleStatusEnum status;
 
     public SShedule() {
     }
@@ -92,11 +92,11 @@ public class SShedule extends AbstractAuditingEntity {
         isAnamnesis = anamnesis;
     }
 
-    public Boolean getStatus() {
+    public ScheduleStatusEnum getStatus() {
         return status;
     }
 
-    public void setStatus(Boolean status) {
+    public void setStatus(ScheduleStatusEnum status) {
         this.status = status;
     }
 

@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -22,6 +23,9 @@ public class HealthInsurance implements Serializable {
     private String productCod;
 
     private String name;
+
+    @OneToMany
+    private List<TherapyPlanCost> therapyPlanCostList;
 
     private Date effetiveDate;
 
@@ -85,4 +89,11 @@ public class HealthInsurance implements Serializable {
         this.productCod = productCod;
     }
 
+    public List<TherapyPlanCost> getTherapyPlanCostList() {
+        return therapyPlanCostList;
+    }
+
+    public void setTherapyPlanCostList(List<TherapyPlanCost> therapyPlanCostList) {
+        this.therapyPlanCostList = therapyPlanCostList;
+    }
 }

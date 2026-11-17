@@ -16,6 +16,7 @@ import com.house58.terra.user.entity.Team;
 import com.house58.terra.user.entity.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -37,14 +38,14 @@ public class RegisterSession {
     private final TherapyRepository therapyRepository;
     private final TeamRepository teamRepository;
     private final ContractRepository contractRepository;
-    private final SecurityContextHolder sch;
+
 
     public RegisterSession(PatientRepository patientRepository,
                            SessionRepository sessionRepository,
                            SheduleRepository sheduleRepository,
                            TherapyRepository therapyRepository,
                            TeamRepository teamRepository,
-                           ContractRepository contractRepository, SecurityContextHolder sch) {
+                           ContractRepository contractRepository) {
         this.patientRepository = patientRepository;
         this.sessionRepository = sessionRepository;
         this.sheduleRepository = sheduleRepository;
@@ -52,7 +53,6 @@ public class RegisterSession {
         this.teamRepository = teamRepository;
         this.contractRepository = contractRepository;
 
-        this.sch = sch;
     }
 
 
@@ -172,4 +172,5 @@ public class RegisterSession {
                 .map(role -> role.replace("ROLE_", ""))
                 .collect(Collectors.toList());
     }
+
 }

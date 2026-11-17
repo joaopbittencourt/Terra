@@ -28,7 +28,7 @@ public class TeamServices {
     public Team save(Team team) throws Exception {
         Optional<Team> t;
         Team teamNow;
-        if(null != team.getId() ){
+         if(null != team.getId() ){
             t =  this.teamRepository.findById(team.getId());
             if(!t.isPresent())
                 throw new Exception("Terapeuta não encontrado");
@@ -40,7 +40,9 @@ public class TeamServices {
             }).toList();
 
             if(!negativeSession.isEmpty()) {
-                System.out.println(negativeSession.toString());
+
+                //VERIFICAR se tem paciente agendado, caso tenha modificar isso e colocar uma lista no paciente onde informa o horario
+                //this.sheduleRepository.
                 this.sheduleRepository.removeSchedulesByTeam(team, negativeSession);
             }
             teamNow = team;

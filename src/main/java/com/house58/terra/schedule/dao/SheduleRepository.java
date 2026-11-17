@@ -15,15 +15,15 @@ import java.util.UUID;
 @EnableJpaRepositories
 public interface SheduleRepository extends JpaRepository<SShedule, UUID> {
         // JPQL (Java Persistence Query Language) query
-    @Query("SELECT u FROM SShedule u WHERE u.therapist = %:therapist% and u.sessionIdEnum in (%:session%) and status= true ")
+    @Query("SELECT u FROM SShedule u WHERE u.therapist = %:therapist% and u.sessionIdEnum in (%:session%) and status= ACTIVE ")
     List<SShedule> findSheduleByTherapistSessionIdEnum(@Param("therapist") Team therapist, @Param("session") List<SessionIdEnum> session);
     @Query("SELECT u FROM SShedule u WHERE u.therapist = :therapist ")
     List<SShedule> findSheduleByTherapist(@Param("therapist") Team therapist);
 
-    @Query("SELECT u FROM SShedule u WHERE u.status = true ")
+    @Query("SELECT u FROM SShedule u WHERE u.status = ACTIVE  ")
     List<SShedule> findSheduleActive();
 
-    @Query("SELECT u FROM SShedule u  WHERE u.status = true AND u.therapist.email like  CONCAT('%',:therapist,'%')  ")
+    @Query("SELECT u FROM SShedule u  WHERE u.status = ACTIVE AND u.therapist.email like  CONCAT('%',:therapist,'%')  ")
     List<SShedule> findSheduleActiveByTerapist(@Param("therapist") String therapist);
 
     @Query("SELECT u FROM SShedule u WHERE u.contract = %:contract% and u.therapy = %:therapy% and u.sessionIdEnum = %:session% ")
@@ -32,11 +32,14 @@ public interface SheduleRepository extends JpaRepository<SShedule, UUID> {
     @Query("SELECT u FROM SShedule u  WHERE u.contract.id = %:contract% ")
     List<SShedule> getByContract(@Param("contract") UUID contract);
 
-    @Query("SELECT u FROM SShedule u  WHERE u.contract.id = %:contract% AND u.status= true ")
+    @Query("SELECT u FROM SShedule u  WHERE u.contract.id = %:contract% AND u.status= ACTIVE ")
     List<SShedule> getByContractSheduleActive(@Param("contract") UUID contract);
+
+    @Query("SELECT u FROM SShedule u  WHERE u.contract.id = %:contract% AND u.status= SUSPENDEDTHERAPHY ")
+    List<SShedule> getByContractSheduleSuspendedByTherapist(@Param("contract") UUID contract);
 
     @Modifying
     @Transactional
-    @Query("UPDATE SShedule u SET u.status = false WHERE u.sessionIdEnum in (%:sessionIdEnumList%) and u.therapist = %:therapist% ")
+    @Query("UPDATE SShedule u SET u.status = SUSPENDEDTHERAPHY WHERE u.sessionIdEnum in (%:sessionIdEnumList%) and u.therapist = %:therapist% ")
     void removeSchedulesByTeam(@Param("therapist")Team therapist, @Param("sessionIdEnumList") List<String> sessionIdEnumList);
 }

@@ -20,10 +20,8 @@ import java.util.List;
 @RestController 
 @RequestMapping("/session")
 public class SessionController  {
-    private final SessionRepository sessionRepository;
     private final RegisterSession registerSession;
-    public SessionController(SessionRepository sessionRepository, RegisterSession registerSession ) {
-        this.sessionRepository = sessionRepository;
+    public SessionController(RegisterSession registerSession ) {
         this.registerSession = registerSession;
     }
     /*
@@ -38,12 +36,13 @@ public class SessionController  {
             @AuthenticationPrincipal Jwt jwt){
         return this.registerSession.registerSession(clinicalEncounterDTO, jwt);
     }
+/*
     @DeleteMapping("/delete-session")
     private Session delete(@RequestBody Session session){
         session.setStatus(false);
         return this.sessionRepository.save(session);
     }
-
+*/
 
     @GetMapping("/contract/{contractId}")
     private List<SessionDTO> getSScheduleAll(@PathVariable String contractId){

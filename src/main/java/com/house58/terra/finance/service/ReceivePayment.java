@@ -19,7 +19,7 @@ public class ReceivePayment {
         this.movementInputRepository = movementInputRepository;
     }
 
-    private MovementInput registerMovemenmt(Patient patient, Double value, PaymentMethodEnum paymentMethodEnum, Jwt jwt){
+    private MovementInput registerMovemenmt(Patient patient, BigDecimal value, PaymentMethodEnum paymentMethodEnum, Jwt jwt){
         MovementInput movementInput1 = new MovementInput();
         //PONTO DE ATENÇÃ0, VERIFIQUE PARA GARANTIR QUE SEMPRE ESTAR RETORNANDO O CONTRATO ATIVO
         movementInput1.setContract(patient.getContracts().getFirst());

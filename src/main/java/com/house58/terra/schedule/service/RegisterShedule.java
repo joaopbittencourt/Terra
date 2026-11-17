@@ -13,6 +13,7 @@ import com.house58.terra.schedule.dao.SheduleRepository;
 import com.house58.terra.schedule.dto.DataTherapyPatienteDTO;
 import com.house58.terra.schedule.dto.ScheduleDTO;
 import com.house58.terra.schedule.entity.SShedule;
+import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.dao.TherapyRepository;
 import com.house58.terra.therapy.entity.Therapy;
@@ -81,7 +82,7 @@ public class RegisterShedule {
                 }
 
                 if(!this.checkScheduleAvailability(team,this.convertStringToEnum(dataTherapyPatienteDTO.getSessionArrayList()),contract1)){
-                    //throw new RuntimeException("Sessões ocupadas");
+                    throw new RuntimeException("Sessões ocupadas");
                 }
 
                 therapyList.add(therapy);
@@ -116,7 +117,7 @@ public class RegisterShedule {
             //List<SShedule> listNegative = new ArrayList<>();
             List<SShedule> listNegative = sheduleListNowFiltred.stream().map(s -> {
                 s.setUpdatedAt(Timestamp.from(Instant.now()));
-                s.setStatus(false);
+                s.setStatus(ScheduleStatusEnum.CANCELLED);
 
                 return s;
             }).toList();
@@ -137,6 +138,14 @@ public class RegisterShedule {
         return this.sheduleRepository.findSheduleActive();
     }
 
+    public  List<SShedule> getSuspendedSchedule(String contractId){
+        Contract c = this.contractRepository.getById(UUID.fromString(contractId));
+        if (c != null) {
+            return this.sheduleRepository.getByContractSheduleSuspendedByTherapist(c.getId());
+        }
+        throw new RuntimeException("Contrato não encontrado");
+    }
+
     public  List<SShedule> getActiveScheduleByTerapist(Jwt jwt){
         return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString());
     }
@@ -154,7 +163,7 @@ public class RegisterShedule {
         int indexOf;
 
         for(SShedule shedule : scheduleList) {
-            if (shedule.getStatus()) {
+            if (shedule.getStatus() == ScheduleStatusEnum.ACTIVE) {
 
                 indexOf = -1;
                 ScheduleDTO scheduleDTO = new ScheduleDTO();
@@ -231,7 +240,7 @@ public class RegisterShedule {
         shedule.setTherapy(therapy);
         shedule.setTherapist(therapist);
         shedule.setSessionIdEnum(sessionIdEnum);
-        shedule.setStatus(true);
+        shedule.setStatus(ScheduleStatusEnum.ACTIVE);
         shedule.setCreatedAt(Timestamp.from(Instant.now()));
         return shedule;
     }

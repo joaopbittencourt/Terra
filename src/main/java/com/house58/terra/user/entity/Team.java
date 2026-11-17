@@ -2,6 +2,7 @@ package com.house58.terra.user.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.common.entity.AbstractAuditingEntity;
+import com.house58.terra.finance.entity.TherapistMonthlyClosing;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.enumm.BillingEnum;
@@ -14,6 +15,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
 
@@ -37,6 +39,7 @@ public class Team extends User implements Serializable {
     private BillingEnum billingMode;
     private String professionalRegistration;
 
+
     @ManyToMany
     @JoinTable(
             name = "team_therapies",
@@ -48,6 +51,8 @@ public class Team extends User implements Serializable {
     @OneToMany
     private List<SShedule> shedules;
 
+    @OneToMany
+    private   List<TherapistMonthlyClosing> therapistMonthlyClosingList;
 
 
     private BillingEnum contractType;
@@ -55,6 +60,7 @@ public class Team extends User implements Serializable {
     private BigDecimal remuneration;
     private String session;
     private Boolean active;
+    private Timestamp createdAt;
 
     @Transient
     private List<String> sessionsId;
@@ -212,6 +218,14 @@ public class Team extends User implements Serializable {
         this.remuneration = remuneration;
     }
 
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Timestamp createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public void addTherapy(Therapy therapy){
         this.therapies.add(therapy);
         therapy.getTeams().add(this);
@@ -221,4 +235,11 @@ public class Team extends User implements Serializable {
         therapy.getTeams().remove(this);
     }
 
+    public List<TherapistMonthlyClosing> getTherapistMonthlyClosingList() {
+        return therapistMonthlyClosingList;
+    }
+
+    public void setTherapistMonthlyClosingList(List<TherapistMonthlyClosing> therapistMonthlyClosingList) {
+        this.therapistMonthlyClosingList = therapistMonthlyClosingList;
+    }
 }
