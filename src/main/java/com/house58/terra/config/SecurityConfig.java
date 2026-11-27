@@ -48,6 +48,7 @@ public class SecurityConfig {
                 authz.requestMatchers(HttpMethod.GET, "/anamnesis/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/contract/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/healthinsurance/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/healthinsurance").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/modality/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/checking/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/register-appointment/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
@@ -63,8 +64,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/anamnesis/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.POST, "/contract/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/contract/patiente/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/healthinsurance/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/service-package/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/inflow/**").hasAnyRole(ADMIN, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.GET, "/payment/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/financialflow/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/closing/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/bankaccount/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/user/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/user/**").hasAnyRole(ADMIN)
                         .requestMatchers(HttpMethod.POST, "/modality/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.GET, "/service-package/**").hasAnyRole(ADMIN)
                         .requestMatchers(HttpMethod.POST, "/checking/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
@@ -79,7 +88,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/schedule/**").hasAnyRole(ADMIN,ADMINASSISTANT, TERAPIST, RECEPCIONIST)
                         .requestMatchers(HttpMethod.POST, "/therapy/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
                         .requestMatchers(HttpMethod.POST, "/team/**").hasAnyRole(ADMIN,ADMINASSISTANT, RECEPCIONIST)
-                        .requestMatchers(HttpMethod.POST, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST));
+                        .requestMatchers(HttpMethod.POST, "/user/**").hasAnyRole(ADMIN, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/inflow/**").hasAnyRole(ADMIN, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/payment/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/bankaccount/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/closing/**").hasAnyRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/contract/patiente/**").hasAnyRole(ADMIN, ADMINASSISTANT, TERAPIST, RECEPCIONIST)
+                        .requestMatchers(HttpMethod.POST, "/user/**").hasAnyRole(ADMIN));
 
         http.sessionManagement(sess -> sess.sessionCreationPolicy(
                 SessionCreationPolicy.STATELESS));

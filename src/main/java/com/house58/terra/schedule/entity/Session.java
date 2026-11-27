@@ -8,6 +8,7 @@ import com.house58.terra.finance.entity.TherapistMonthlyClosing;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.User;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 
@@ -29,11 +30,13 @@ public class Session extends AbstractAuditingEntity {
     private SShedule shedule;
     private Boolean status;
 
-    @OneToMany
-    private List<TherapistMonthlyClosing> therapistMonthlyClosingList;
+    @ManyToOne
+    private TherapistMonthlyClosing therapistMonthlyClosingList;
     @Lob
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
+    @Column(name = "user_str")
+    private String user;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
@@ -93,11 +96,19 @@ public class Session extends AbstractAuditingEntity {
         this.date = date;
     }
 
-    public List<TherapistMonthlyClosing> getTherapistMonthlyClosingList() {
+    public TherapistMonthlyClosing getTherapistMonthlyClosingList() {
         return therapistMonthlyClosingList;
     }
 
-    public void setTherapistMonthlyClosingList(List<TherapistMonthlyClosing> therapistMonthlyClosingList) {
+    public void setTherapistMonthlyClosingList(TherapistMonthlyClosing therapistMonthlyClosingList) {
         this.therapistMonthlyClosingList = therapistMonthlyClosingList;
+    }
+
+    public String getUser() {
+        return user;
+    }
+
+    public void setUser(String user) {
+        this.user = user;
     }
 }

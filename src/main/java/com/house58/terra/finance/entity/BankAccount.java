@@ -1,5 +1,6 @@
 package com.house58.terra.finance.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -8,7 +9,7 @@ import java.sql.Timestamp;
 import java.util.UUID;
 
 @Entity
-@Table( name = "bank_account")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class BankAccount implements Serializable {
     @Id
     @GeneratedValue( strategy = GenerationType.UUID)
@@ -18,7 +19,7 @@ public class BankAccount implements Serializable {
     private String bank;
     private String code;
     private BigDecimal balance;
-    private BigDecimal limit;
+    private BigDecimal limitValue;
     private Timestamp createAt;
     private Timestamp updateAt;
 
@@ -62,12 +63,12 @@ public class BankAccount implements Serializable {
         this.balance = balance;
     }
 
-    public BigDecimal getLimit() {
-        return limit;
+    public BigDecimal getLimitValue() {
+        return limitValue;
     }
 
-    public void setLimit(BigDecimal limit) {
-        this.limit = limit;
+    public void setLimitValue(BigDecimal limitValue) {
+        this.limitValue = limitValue;
     }
 
     public UUID getId() {

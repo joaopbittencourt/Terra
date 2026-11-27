@@ -19,9 +19,6 @@ public class Modality implements Serializable {
     private String description;
     private String createdAt;
     private String updatedAt;
-
-
-
     public Modality(){
 
     }

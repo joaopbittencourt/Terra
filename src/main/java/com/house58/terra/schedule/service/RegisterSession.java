@@ -76,8 +76,6 @@ public class RegisterSession {
 
             team = this.teamRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
 
-
-
             if(null == team || !team.getActive()){
                 throw new RuntimeException("Terapeuta invalido");
             }
@@ -92,6 +90,8 @@ public class RegisterSession {
         }else{
             session.setDescription((otherTeam ? team.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
         }
+
+        session.setUser(this.getUsuarioAtual());
 
         session.setDate( clinicalEncounterDTO.date() != null ? clinicalEncounterDTO.date() : this.getDateBySessionEnum(shedule1.getSessionIdEnum()));
         session.setCreatedAt(Timestamp.from(Instant.now()));
@@ -171,6 +171,16 @@ public class RegisterSession {
                 .filter(role -> role.startsWith("ROLE_")) // Convenção padrão do Spring
                 .map(role -> role.replace("ROLE_", ""))
                 .collect(Collectors.toList());
+    }
+
+
+    public String getUsuarioAtual() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new RuntimeException("Usuario não autenticado");
+        }
+        return authentication.getPrincipal().toString();
     }
 
 }

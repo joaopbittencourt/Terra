@@ -45,7 +45,7 @@ public class Contract implements Serializable {
     private BigDecimal value;
 
 
-    @OneToMany(mappedBy="contract", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy="contract", fetch = FetchType.EAGER)
     @JsonIgnore
     private List<SShedule> shedules;
 

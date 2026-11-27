@@ -4,6 +4,7 @@ import com.house58.terra.finance.dto.PaymentDTO;
 import com.house58.terra.finance.entity.MovementOutput;
 import com.house58.terra.finance.service.MakePayment;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,7 +19,7 @@ public class PaymentController {
 
 
     @PostMapping("/team")
-    public MovementOutput makePaymentOfTeam(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfTeam(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentTeam(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),
@@ -30,7 +31,7 @@ public class PaymentController {
     }
 
     @PostMapping("/businesspartner")
-    public MovementOutput makePaymentOfBusinesspartner(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfBusinesspartner(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentBusinessPartment(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),
@@ -41,7 +42,7 @@ public class PaymentController {
     }
 
     @PostMapping("/loan")
-    public MovementOutput makePaymentOfLoan(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfLoan(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentLoan(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),
@@ -51,7 +52,7 @@ public class PaymentController {
     }
 
     @PostMapping("/credit")
-    public MovementOutput makePaymentOfCredit(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfCredit(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentCredit(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),
@@ -61,7 +62,7 @@ public class PaymentController {
     }
 
     @PostMapping("/legaldepartment")
-    public MovementOutput makePaymentOfLegalDepartment(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfLegalDepartment(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentLegalDepartment(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),
@@ -71,7 +72,7 @@ public class PaymentController {
     }
 
     @PostMapping("/education")
-    public MovementOutput makePaymentOfEducation(PaymentDTO paymentDTO){
+    public MovementOutput makePaymentOfEducation(@RequestBody PaymentDTO paymentDTO){
         return this.makePayment.registerPaymentEducation(
                 paymentDTO.getValue(),
                 paymentDTO.getPaymentMethodEnum(),

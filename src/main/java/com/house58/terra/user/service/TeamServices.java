@@ -2,6 +2,7 @@ package com.house58.terra.user.service;
 
 import com.house58.terra.schedule.dao.SheduleRepository;
 import com.house58.terra.schedule.entity.Session;
+import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.user.dao.TeamRepository;
 import com.house58.terra.user.entity.Team;
@@ -43,7 +44,7 @@ public class TeamServices {
 
                 //VERIFICAR se tem paciente agendado, caso tenha modificar isso e colocar uma lista no paciente onde informa o horario
                 //this.sheduleRepository.
-                this.sheduleRepository.removeSchedulesByTeam(team, negativeSession);
+                this.sheduleRepository.removeSchedulesByTeam(team, negativeSession, ScheduleStatusEnum.SUSPENDEDTHERAPHY);
             }
             teamNow = team;
 

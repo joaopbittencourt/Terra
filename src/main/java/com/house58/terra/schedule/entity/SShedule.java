@@ -43,7 +43,7 @@ public class SShedule extends AbstractAuditingEntity {
 
     private Timestamp updatedAt;
 
-    private ScheduleStatusEnum status;
+    private ScheduleStatusEnum scheduleStatusEnum;
 
     public SShedule() {
     }
@@ -92,12 +92,12 @@ public class SShedule extends AbstractAuditingEntity {
         isAnamnesis = anamnesis;
     }
 
-    public ScheduleStatusEnum getStatus() {
-        return status;
+    public ScheduleStatusEnum getScheduleStatusEnum() {
+        return scheduleStatusEnum;
     }
 
-    public void setStatus(ScheduleStatusEnum status) {
-        this.status = status;
+    public void setScheduleStatusEnum(ScheduleStatusEnum scheduleStatusEnum) {
+        this.scheduleStatusEnum = scheduleStatusEnum;
     }
 
     public Team getTherapist() {

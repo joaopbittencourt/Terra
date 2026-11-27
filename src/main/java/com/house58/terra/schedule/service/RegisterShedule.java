@@ -69,7 +69,7 @@ public class RegisterShedule {
 
         try {
             List<SShedule> sheduleList = new ArrayList<SShedule>();
-            List<SShedule> sheduleListNow = this.sheduleRepository.getByContractSheduleActive(contract1.getId());
+            List<SShedule> sheduleListNow = this.sheduleRepository.getByContractSheduleActive(contract1.getId(), ScheduleStatusEnum.ACTIVE);
             List<SShedule> sheduleListNowFiltred = new ArrayList<>();
             List<Therapy> therapyList = new ArrayList<Therapy>();
 
@@ -117,7 +117,7 @@ public class RegisterShedule {
             //List<SShedule> listNegative = new ArrayList<>();
             List<SShedule> listNegative = sheduleListNowFiltred.stream().map(s -> {
                 s.setUpdatedAt(Timestamp.from(Instant.now()));
-                s.setStatus(ScheduleStatusEnum.CANCELLED);
+                s.setScheduleStatusEnum(ScheduleStatusEnum.CANCELLED);
 
                 return s;
             }).toList();
@@ -131,23 +131,23 @@ public class RegisterShedule {
     }
 
     public List<SShedule> getSchedule(){
-        return this.sheduleRepository.findSheduleActive();
+        return this.sheduleRepository.findSheduleActive(ScheduleStatusEnum.ACTIVE);
     }
 
     public  List<SShedule> getActiveSchedule(){
-        return this.sheduleRepository.findSheduleActive();
+        return this.sheduleRepository.findSheduleActive(ScheduleStatusEnum.ACTIVE);
     }
 
     public  List<SShedule> getSuspendedSchedule(String contractId){
         Contract c = this.contractRepository.getById(UUID.fromString(contractId));
         if (c != null) {
-            return this.sheduleRepository.getByContractSheduleSuspendedByTherapist(c.getId());
+            return this.sheduleRepository.getByContractSheduleSuspendedByTherapist(c.getId(), ScheduleStatusEnum.SUSPENDEDTHERAPHY);
         }
         throw new RuntimeException("Contrato não encontrado");
     }
 
     public  List<SShedule> getActiveScheduleByTerapist(Jwt jwt){
-        return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString());
+        return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString(), ScheduleStatusEnum.ACTIVE);
     }
 
     public List<ScheduleDTO> getScheduleOrientedPeerTherapist(String contractId){
@@ -163,7 +163,7 @@ public class RegisterShedule {
         int indexOf;
 
         for(SShedule shedule : scheduleList) {
-            if (shedule.getStatus() == ScheduleStatusEnum.ACTIVE) {
+            if (shedule.getScheduleStatusEnum() == ScheduleStatusEnum.ACTIVE) {
 
                 indexOf = -1;
                 ScheduleDTO scheduleDTO = new ScheduleDTO();
@@ -194,7 +194,7 @@ public class RegisterShedule {
     }
 
     private Boolean checkScheduleAvailability( Team team, List<SessionIdEnum> sessionIdEnumList, Contract contract){
-        List<SShedule> sheduleList = this.sheduleRepository.findSheduleByTherapistSessionIdEnum(team, sessionIdEnumList);
+        List<SShedule> sheduleList = this.sheduleRepository.findSheduleByTherapistSessionIdEnum(team, sessionIdEnumList, ScheduleStatusEnum.ACTIVE);
 
         long scheduleCount = sheduleList.stream().map(SShedule::getContract).filter(
                 contract1 ->
@@ -240,7 +240,7 @@ public class RegisterShedule {
         shedule.setTherapy(therapy);
         shedule.setTherapist(therapist);
         shedule.setSessionIdEnum(sessionIdEnum);
-        shedule.setStatus(ScheduleStatusEnum.ACTIVE);
+        shedule.setScheduleStatusEnum(ScheduleStatusEnum.ACTIVE);
         shedule.setCreatedAt(Timestamp.from(Instant.now()));
         return shedule;
     }
