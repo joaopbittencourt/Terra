@@ -2,7 +2,7 @@ package com.house58.terra.finance.controller;
 
 import com.house58.terra.finance.entity.TherapistMonthlyClosing;
 import com.house58.terra.finance.service.StructuringTherapistClosing;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,14 +22,14 @@ public class StructuringTherapistClosingController {
 
     @GetMapping("/therapist/{therapistId}")
     private TherapistMonthlyClosing getTherapistMonthlyClosing(@PathVariable UUID therapistId){
-        Team therapist = new Team();
+        Therapist therapist = new Therapist();
         therapist.setId(therapistId);
         return this.structuringTherapistClosing.makeClosing(therapist);
     }
 
     @GetMapping("/therapist/{therapistId}/closes")
     private TherapistMonthlyClosing saveTherapistMonthlyClosing(@PathVariable UUID therapistId){
-        Team therapist = new Team();
+        Therapist therapist = new Therapist();
         therapist.setId(therapistId);
         return this.structuringTherapistClosing.saveClosing(therapist);
     }

@@ -12,13 +12,14 @@ import com.house58.terra.schedule.dao.SessionRepository;
 import com.house58.terra.schedule.dao.SheduleRepository;
 import com.house58.terra.schedule.dto.DataTherapyPatienteDTO;
 import com.house58.terra.schedule.dto.ScheduleDTO;
+import com.house58.terra.schedule.dto.ScheduleReallocationDTO;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.dao.TherapyRepository;
 import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.dao.TeamRepository;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.dao.TherapistRepository;
+import com.house58.terra.user.entity.Therapist;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
@@ -27,9 +28,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 public class RegisterShedule {
@@ -38,7 +37,7 @@ public class RegisterShedule {
     private final SessionRepository sessionRepository;
     private final SheduleRepository sheduleRepository;
     private final TherapyRepository therapyRepository;
-    private final TeamRepository teamRepository;
+    private final TherapistRepository therapistRepository;
     private final ContractRepository  contractRepository;
     private final MonthlyContractRepository monthlyContractRepository;
 
@@ -46,14 +45,14 @@ public class RegisterShedule {
                            SessionRepository sessionRepository,
                            SheduleRepository sheduleRepository,
                            TherapyRepository therapyRepository,
-                           TeamRepository teamRepository,
+                           TherapistRepository therapistRepository,
                            ContractRepository contractRepository,
                            MonthlyContractRepository monthlyContractRepository) {
         this.patientRepository = patientRepository;
         this.sessionRepository = sessionRepository;
         this.sheduleRepository = sheduleRepository;
         this.therapyRepository = therapyRepository;
-        this.teamRepository = teamRepository;
+        this.therapistRepository = therapistRepository;
         this.contractRepository = contractRepository;
         this.monthlyContractRepository = monthlyContractRepository;
     }
@@ -74,14 +73,14 @@ public class RegisterShedule {
             List<Therapy> therapyList = new ArrayList<Therapy>();
 
             for(DataTherapyPatienteDTO dataTherapyPatienteDTO: dataTherapyPatienteDTOList){
-                Team team = this.teamRepository.getById(UUID.fromString(dataTherapyPatienteDTO.getTherapist()));
+                Therapist therapist = this.therapistRepository.getById(UUID.fromString(dataTherapyPatienteDTO.getTherapist()));
                 Therapy therapy = this.therapyRepository.getById(UUID.fromString(dataTherapyPatienteDTO.getTherapy()));
 
-                if(null != team.getSessionsId() && !team.getSessionsId().containsAll(dataTherapyPatienteDTO.getSessionArrayList())){
-                    //throw new RuntimeException("Sessoes informadas indisponivel para o terapeuta");
+                if(null != therapist.getSessionsId() && !therapist.getSessionsId().containsAll(dataTherapyPatienteDTO.getSessionArrayList())){
+                    throw new RuntimeException("Sessoes informadas indisponivel para o terapeuta");
                 }
 
-                if(!this.checkScheduleAvailability(team,this.convertStringToEnum(dataTherapyPatienteDTO.getSessionArrayList()),contract1)){
+                if(!this.checkScheduleAvailability(therapist,this.convertStringToEnum(dataTherapyPatienteDTO.getSessionArrayList()),contract1)){
                     throw new RuntimeException("Sessões ocupadas");
                 }
 
@@ -92,13 +91,13 @@ public class RegisterShedule {
                 sheduleList.addAll(
                         this.factoryListAllShedule(
                                 contract1,
-                                team,
+                                therapist,
                                 therapy,
                                 dataTherapyPatienteDTO.getSessionArrayList(),
                                 sheduleListNowFiltred));
 
             }
-            if(sheduleListNow.size()> 0){
+            if(sheduleListNow.size() > 0){
                 sheduleListNowFiltred.addAll(this.factoryListSheduleNegative(sheduleList, sheduleListNow));
                 if(sheduleListNowFiltred.isEmpty()){
                     throw new RuntimeException("Lista antiga não filtrada");
@@ -135,7 +134,7 @@ public class RegisterShedule {
     }
 
     public  List<SShedule> getActiveSchedule(){
-        return this.sheduleRepository.findSheduleActive(ScheduleStatusEnum.ACTIVE);
+        return this.sheduleRepository.findSheduleNotStatus(ScheduleStatusEnum.CANCELLED);
     }
 
     public  List<SShedule> getSuspendedSchedule(String contractId){
@@ -148,6 +147,11 @@ public class RegisterShedule {
 
     public  List<SShedule> getActiveScheduleByTerapist(Jwt jwt){
         return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString(), ScheduleStatusEnum.ACTIVE);
+    }
+
+    public  List<SShedule> getActiveScheduleByTerapist(String therapistId){
+        Therapist therapist = this.therapistRepository.getById(UUID.fromString(therapistId));
+        return this.sheduleRepository.findSheduleActiveByTerapist(therapist, ScheduleStatusEnum.ACTIVE);
     }
 
     public List<ScheduleDTO> getScheduleOrientedPeerTherapist(String contractId){
@@ -193,12 +197,49 @@ public class RegisterShedule {
         return scheduleDTOList;
     }
 
-    private Boolean checkScheduleAvailability( Team team, List<SessionIdEnum> sessionIdEnumList, Contract contract){
-        List<SShedule> sheduleList = this.sheduleRepository.findSheduleByTherapistSessionIdEnum(team, sessionIdEnumList, ScheduleStatusEnum.ACTIVE);
+    public SShedule reallocationSchedule(ScheduleReallocationDTO scheduleReallocationDTO){
+        Therapy therapy = this.therapyRepository.getById(scheduleReallocationDTO.getTherapyId());
+        Therapist therapist = this.therapistRepository.getById(scheduleReallocationDTO.getTherapistId());
+        SShedule schedule = this.sheduleRepository.getById(scheduleReallocationDTO.getScheduleId());
 
-        long scheduleCount = sheduleList.stream().map(SShedule::getContract).filter(
-                contract1 ->
-                    contract1.getId().equals(contract.getId())).count();
+        SShedule scheduleRealocate = new SShedule();
+        scheduleRealocate.setContract(schedule.getContract());
+        scheduleRealocate.setSessionIdEnum(scheduleReallocationDTO.getSessionIdEnum());
+        scheduleRealocate.setTherapist(therapist);
+        scheduleRealocate.setTherapy(therapy);
+        scheduleRealocate.setCreatedAt(Timestamp.from(Instant.now()));
+        scheduleRealocate.setScheduleStatusEnum(ScheduleStatusEnum.ACTIVE);
+        scheduleRealocate.setAnamnesis(schedule.getAnamnesis());
+        SShedule s = this.sheduleRepository.save(scheduleRealocate);
+
+        if(s == null)
+            throw new RuntimeException("Erro ao reagendar o sessão do "+schedule.getContract().getPatient().getFirstName());
+
+        schedule.setScheduleStatusEnum(ScheduleStatusEnum.CANCELLED);
+        schedule.setUpdatedAt(Timestamp.from(Instant.now()));
+        this.sheduleRepository.save(schedule);
+
+        return s;
+    }
+
+    public SShedule cancelSchedule(String scheduleId){
+        SShedule s = this.sheduleRepository.getById(UUID.fromString(scheduleId));
+        if(s == null)
+            throw new RuntimeException("Agendamento não encontrado");
+
+        if(s.getScheduleStatusEnum() == ScheduleStatusEnum.CANCELLED)
+            throw new RuntimeException("Agendamento ja cancelado");
+
+        s.setScheduleStatusEnum(ScheduleStatusEnum.CANCELLED);
+        s.setUpdatedAt(Timestamp.from(Instant.now()));
+
+        return this.sheduleRepository.save(s);
+    }
+
+    private Boolean checkScheduleAvailability(Therapist therapist, List<SessionIdEnum> sessionIdEnumList, Contract contract){
+        List<SShedule> sheduleList = this.sheduleRepository.findSheduleByTherapistSessionIdEnum(therapist, sessionIdEnumList, ScheduleStatusEnum.ACTIVE);
+        long scheduleCount = sheduleList.stream().filter(
+                schedule -> schedule.getContract() != contract && sessionIdEnumList.contains(schedule.getSessionIdEnum())).count();
 
         return scheduleCount <= 0;
     }
@@ -213,11 +254,11 @@ public class RegisterShedule {
         return monthlyContract;
     }
 
-    private List<SShedule> factoryListAllShedule(Contract contract, Team team, Therapy therapy, List<String> sessionIdEnumList, List<SShedule> sheduleListNow){
+    private List<SShedule> factoryListAllShedule(Contract contract, Therapist therapist, Therapy therapy, List<String> sessionIdEnumList, List<SShedule> sheduleListNow){
         List<SShedule> sheduleList = new ArrayList<SShedule>();
 
         for(String sessionIdEnum :  sessionIdEnumList){
-            sheduleList.add(this.factoryShedule(contract, therapy, team, SessionIdEnum.fromValue(sessionIdEnum)));
+            sheduleList.add(this.factoryShedule(contract, therapy, therapist, SessionIdEnum.fromValue(sessionIdEnum)));
         }
 
         sheduleList.removeAll(sheduleListNow);
@@ -227,14 +268,14 @@ public class RegisterShedule {
 
     private List<SShedule> factoryListSheduleNegative(List<SShedule> sheduleListNew, List<SShedule> sheduleListNow) {
 
-        return sheduleListNow.stream().filter(s -> {
+        return sheduleListNew.size() == 0  ? sheduleListNow : sheduleListNow.stream().filter(s -> {
             return sheduleListNew.stream().anyMatch((SShedule u) ->
-                s.getTherapy() == u.getTherapy() && s.getSessionIdEnum() == u.getSessionIdEnum()
+                 s.getSessionIdEnum() != u.getSessionIdEnum()
             );
         }).toList();
     }
 
-    private SShedule factoryShedule(Contract contract, Therapy therapy, Team therapist, SessionIdEnum sessionIdEnum){
+    private SShedule factoryShedule(Contract contract, Therapy therapy, Therapist therapist, SessionIdEnum sessionIdEnum){
         SShedule shedule = new SShedule();
         shedule.setContract(contract);
         shedule.setTherapy(therapy);

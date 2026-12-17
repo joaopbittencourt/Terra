@@ -3,13 +3,11 @@ package com.house58.terra.schedule.dao;
 import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.schedule.dto.SessionDTO;
 import com.house58.terra.schedule.entity.Session;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 import jakarta.transaction.Transactional;
-import jdk.jfr.Enabled;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.data.repository.query.Param;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -24,5 +22,5 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
     List<Session> getSessionByContract(Contract contract);
 
     @Query("SELECT s FROM session s INNER JOIN SShedule ss on ss = s.shedule  where ss.therapist = :therapist AND s.date BETWEEN :initialPeriod AND :finalPeriod")
-    List<Session> getSessionByThepistClosing(Team therapist, Timestamp initialPeriod, Timestamp finalPeriod);
+    List<Session> getSessionByThepistClosing(Therapist therapist, Timestamp initialPeriod, Timestamp finalPeriod);
 }

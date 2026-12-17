@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 @Entity(name = "user_operator")
-public class User extends AbstractAuditingEntity implements Serializable {
+public class User implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -2,14 +2,13 @@ package com.house58.terra.contract.dto;
 
 
 import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 
 import java.sql.Timestamp;
-import java.util.Date;
 
 public class TherapyAnamneseDTO {
     private Therapy therapy;
-    private Team therapist;
+    private Therapist therapist;
     private Timestamp data;
 
 
@@ -29,11 +28,11 @@ public class TherapyAnamneseDTO {
         this.data = data;
     }
 
-    public Team getTherapist() {
+    public Therapist getTherapist() {
         return therapist;
     }
 
-    public void setTherapist(Team therapist) {
+    public void setTherapist(Therapist therapist) {
         this.therapist = therapist;
     }
 }

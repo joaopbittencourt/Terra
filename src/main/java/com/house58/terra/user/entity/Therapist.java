@@ -1,28 +1,23 @@
 package com.house58.terra.user.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.house58.terra.common.entity.AbstractAuditingEntity;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.house58.terra.finance.entity.TherapistMonthlyClosing;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.therapy.entity.Therapy;
 import com.house58.terra.user.enumm.BillingEnum;
 import jakarta.persistence.*;
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedBy;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.*;
 
 @Entity
 @Table(name = "therapist")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class Team extends User implements Serializable {
+public class Therapist extends User implements Serializable {
     //public class Team {
 
     @Id
@@ -42,16 +37,18 @@ public class Team extends User implements Serializable {
 
     @ManyToMany
     @JoinTable(
-            name = "team_therapies",
-            joinColumns = @JoinColumn(name = "team_id"),
+            name = "therapist_therapies",
+            joinColumns = @JoinColumn(name = "therapist_id"),
             inverseJoinColumns = @JoinColumn(name = "therapy_id")
     )
+    @JsonIgnoreProperties("therapists")
     private Set<Therapy> therapies;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
+    @JsonIgnoreProperties("therapist")
     private List<SShedule> shedules;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     private   List<TherapistMonthlyClosing> therapistMonthlyClosingList;
 
 
@@ -64,14 +61,6 @@ public class Team extends User implements Serializable {
 
     @Transient
     private List<String> sessionsId;
-
-    public Team(){
-
-    }
-
-    public Team(Team team) {
-        super();
-    }
 
     public UUID getId() {
         return id;
@@ -126,15 +115,6 @@ public class Team extends User implements Serializable {
     }
 
     public void setTherapies(Set<Therapy> therapies) {
-        this.therapies = therapies;
-    }
-
-    public Set<Therapy> getDiscipline() {
-        return therapies;
-    }
-
-    public void setDiscipline(List<Therapy> discipline) {
-
         this.therapies = therapies;
     }
 
@@ -224,15 +204,6 @@ public class Team extends User implements Serializable {
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public void addTherapy(Therapy therapy){
-        this.therapies.add(therapy);
-        therapy.getTeams().add(this);
-    }
-    public void removeTherapy(Therapy therapy){
-        this.therapies.remove(therapy);
-        therapy.getTeams().remove(this);
     }
 
     public List<TherapistMonthlyClosing> getTherapistMonthlyClosingList() {

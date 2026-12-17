@@ -38,13 +38,13 @@ public class Contract implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "modality_id")
     private Modality modality;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "patient_id")
+    @JsonIgnoreProperties("contracts")
     private Patient patient;
 
     private BigDecimal value;
-
-
+    
     @OneToMany(mappedBy="contract", fetch = FetchType.EAGER)
     @JsonIgnore
     private List<SShedule> shedules;

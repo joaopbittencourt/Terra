@@ -60,8 +60,6 @@ public class RegisterContract {
 
         HealthInsurance plan = this.healthInsuranceRepository.getById(healthPlanDTO.getPlanCode());
 
-        System.out.println("Plano: "+plan.getId());
-
         if(null == plan)
             throw new RuntimeException("Plano de saude não encontrado");
 
@@ -69,6 +67,7 @@ public class RegisterContract {
             throw new RuntimeException("Paciente não encontrado");
 
         Contract contract = null ;
+        patient.setStatus(true);
         for(Contract con: patient.getContracts()){
             if(con.getStatus()){
                 contract = this.contractRepository.getById(con.getId());
@@ -84,9 +83,8 @@ public class RegisterContract {
             contract.setEffetiveDate(new Date(System.currentTimeMillis()));
             //CONTRATO 12 MESES
             contract.setDateOfValidity(soma12Month(new Date(System.currentTimeMillis())));
-            contract.setStatus(Boolean.TRUE);
+
         }
-        System.out.println("Contrato health: "+contract.getHealthInsurance().getId());
         return this.contractRepository.save(contract);
     }
 
@@ -129,7 +127,6 @@ public class RegisterContract {
 
         if(null == patient)
             throw new RuntimeException("Paciente não encontrado");
-
 
         Contract contract = null ;
         for(Contract con: patient.getContracts()){

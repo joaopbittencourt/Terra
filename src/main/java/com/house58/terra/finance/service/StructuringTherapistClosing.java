@@ -8,8 +8,8 @@ import com.house58.terra.healthinsurance.entity.TherapyPlanCost;
 import com.house58.terra.schedule.dao.SessionRepository;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.entity.Session;
-import com.house58.terra.user.dao.TeamRepository;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.dao.TherapistRepository;
+import com.house58.terra.user.entity.Therapist;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -26,26 +26,26 @@ public class StructuringTherapistClosing {
     private final TherapistMonthlyClosingRepository therapistMonthlyClosingRepository;
     private final SessionRepository sessionRepository;
     private final TherapyPlanCostRepository therapyPlanCostRepository;
-    private final TeamRepository teamRepository;
+    private final TherapistRepository therapistRepository;
     private static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
     public StructuringTherapistClosing(
             TherapistMonthlyClosingRepository therapistMonthlyClosingRepository,
             SessionRepository sessionRepository,
             TherapyPlanCostRepository therapyPlanCostRepository,
-            TeamRepository teamRepository){
+            TherapistRepository therapistRepository){
         this.therapistMonthlyClosingRepository = therapistMonthlyClosingRepository;
         this.sessionRepository = sessionRepository;
         this.therapyPlanCostRepository = therapyPlanCostRepository;
-        this.teamRepository = teamRepository;
+        this.therapistRepository = therapistRepository;
     }
 
-    public TherapistMonthlyClosing saveClosing(Team therapist){
+    public TherapistMonthlyClosing saveClosing(Therapist therapist){
         return this.therapistMonthlyClosingRepository.save(this.makeClosing(therapist));
     }
 
-    public TherapistMonthlyClosing makeClosing(Team th){
+    public TherapistMonthlyClosing makeClosing(Therapist th){
 
-        Team therapist = this.teamRepository.getById(th.getId());
+        Therapist therapist = this.therapistRepository.getById(th.getId());
 
         if(therapist == null){
             throw new RuntimeException("Terapeuta não encontrado");

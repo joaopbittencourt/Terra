@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.contract.entity.Contract;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -13,7 +15,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "patient")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-public class Patient {
+public class Patient implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -22,8 +24,8 @@ public class Patient {
     private String email;
     @ManyToMany
     private List<Guardians> guardians;
-    @OneToMany(mappedBy= "patient", fetch = FetchType.LAZY)
-    @JsonIgnore
+    @OneToMany(mappedBy= "patient")
+    @JsonIgnoreProperties("patient")
     private List<Contract> contracts;
     private Date birthDay;
     private String phoneNumber;
@@ -32,12 +34,36 @@ public class Patient {
     private String document;
     @Column(name = "register-plan", unique = true, nullable = true)
     private String registerPlan;
-    private Boolean status;
+    @NotNull
+    private Boolean status = false;
     private String agreement;
     private String allergy;
     private Date creaded;
     private Date updated;
     private String observations;
+
+    public Patient(Patient patient) {
+        //this.id = patient.getId();
+        this.firstName = patient.getFirstName() ;
+        this.lastName = patient.getLastName();
+        this.email = patient.getEmail();
+        this.guardians = patient.getGuardians();
+        this.contracts = patient.getContracts();
+        this.birthDay = patient.getBirthDay();
+        this.phoneNumber = patient.getPhoneNumber();
+        this.gender = patient.getGender();
+        this.document = patient.getDocument();
+        this.registerPlan = patient.getRegisterPlan();
+        this.status = patient.getStatus();
+        this.agreement = patient.getAgreement();
+        this.allergy = patient.getAllergy();
+        this.creaded = patient.getCreaded();
+        this.updated = patient.getUpdated();
+        this.observations = patient.getObservations();
+    }
+
+    public Patient() {
+    }
 
     public UUID getId() {
         return id;

@@ -1,15 +1,17 @@
 package com.house58.terra.schedule.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.common.entity.AbstractAuditingEntity;
 import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 
 import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 import jakarta.persistence.*;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.UUID;
@@ -17,20 +19,22 @@ import java.util.UUID;
 //Agenda
 @Entity
 @Table(name = "shedule")
-public class SShedule extends AbstractAuditingEntity {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+public class SShedule extends AbstractAuditingEntity implements Serializable {
     @Id
     @GeneratedValue(strategy =  GenerationType.UUID)
     private UUID id;
     private SessionIdEnum sessionIdEnum;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "therapy_id")
     private Therapy therapy;
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "therapist_id")
-    private Team therapist;
-    @ManyToOne(fetch = FetchType.LAZY)
+    private Therapist therapist;
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "contract_id")
+    @JsonIgnoreProperties("shedules")
     private Contract contract;
 
     @OneToMany(mappedBy = "shedule")
@@ -100,11 +104,11 @@ public class SShedule extends AbstractAuditingEntity {
         this.scheduleStatusEnum = scheduleStatusEnum;
     }
 
-    public Team getTherapist() {
+    public Therapist getTherapist() {
         return therapist;
     }
 
-    public void setTherapist(Team therapist) {
+    public void setTherapist(Therapist therapist) {
         this.therapist = therapist;
     }
 

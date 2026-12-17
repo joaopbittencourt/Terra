@@ -11,17 +11,13 @@ import com.house58.terra.schedule.entity.Session;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.dao.TherapyRepository;
-import com.house58.terra.user.dao.TeamRepository;
-import com.house58.terra.user.entity.Team;
-import com.house58.terra.user.entity.User;
+import com.house58.terra.user.dao.TherapistRepository;
+import com.house58.terra.user.entity.Therapist;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import com.house58.terra.config.JwtConverter;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -36,7 +32,7 @@ public class RegisterSession {
     private final SessionRepository sessionRepository;
     private final SheduleRepository sheduleRepository;
     private final TherapyRepository therapyRepository;
-    private final TeamRepository teamRepository;
+    private final TherapistRepository therapistRepository;
     private final ContractRepository contractRepository;
 
 
@@ -44,13 +40,13 @@ public class RegisterSession {
                            SessionRepository sessionRepository,
                            SheduleRepository sheduleRepository,
                            TherapyRepository therapyRepository,
-                           TeamRepository teamRepository,
+                           TherapistRepository therapistRepository,
                            ContractRepository contractRepository) {
         this.patientRepository = patientRepository;
         this.sessionRepository = sessionRepository;
         this.sheduleRepository = sheduleRepository;
         this.therapyRepository = therapyRepository;
-        this.teamRepository = teamRepository;
+        this.therapistRepository = therapistRepository;
         this.contractRepository = contractRepository;
 
     }
@@ -68,27 +64,31 @@ public class RegisterSession {
         if(shedule1.getContract() == null || !shedule1.getContract().getStatus()){
             throw new RuntimeException("Contrato inativo ou inexistente");
         }
-        Team team = this.teamRepository.getById(shedule1.getTherapist().getId());
+        Therapist therapist = this.therapistRepository.getById(shedule1.getTherapist().getId());
 
         boolean otherTeam = false;
         boolean idAmin = this.getRealmRolesDoUsuarioAtual().contains("ADMIN");
-        if(!idAmin && !team.getEmail().equals(jwt.getClaim("preferred_username"))){
+        /*
+        if(!idAmin && !therapist.getEmail().equals(jwt.getClaim("preferred_username"))){
 
-            team = this.teamRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
 
-            if(null == team || !team.getActive()){
+            therapist = this.therapistRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
+
+            if(null == therapist || !therapist.getActive()){
                 throw new RuntimeException("Terapeuta invalido");
             }
 
             otherTeam = true;
         }
+
+         */
         Contract contract = this.contractRepository.getById(shedule1.getContract().getId());
         Session session = new Session();
         session.setShedule(shedule1);
         if(idAmin){
             session.setDescription(jwt.getClaim("preferred_username")+ "(INTERNO): " +clinicalEncounterDTO.description());
         }else{
-            session.setDescription((otherTeam ? team.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
+            session.setDescription((otherTeam ? therapist.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
         }
 
         session.setUser(this.getUsuarioAtual());

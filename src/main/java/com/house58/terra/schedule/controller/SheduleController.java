@@ -6,6 +6,7 @@ import com.house58.terra.contract.entity.MonthlyContract;
 import com.house58.terra.schedule.dao.SheduleRepository;
 import com.house58.terra.schedule.dto.DataTherapyPatienteDTO;
 import com.house58.terra.schedule.dto.ScheduleDTO;
+import com.house58.terra.schedule.dto.ScheduleReallocationDTO;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.service.RegisterShedule;
 import com.house58.terra.schedule.service.StartShedule;
@@ -42,16 +43,23 @@ public class SheduleController {
             @RequestBody List<DataTherapyPatienteDTO> dataTherapyPatienteDTOList){
         return this.registerShedule.register(contractId, dataTherapyPatienteDTOList);
     }
-    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST', 'TERAPIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST')")
     @GetMapping("/active")
     private List<SShedule> getSSchedule(@AuthenticationPrincipal Jwt jwt){
         return this.registerShedule.getActiveSchedule();
+        //return this.sheduleRepository.findAll();
     }
-    @PreAuthorize("hasRole('TERAPIST')")
+    @PreAuthorize("hasRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST', 'TERAPIST')")
     @GetMapping("/active-terapist")
     private List<SShedule> getSScheduleByTerapist(@AuthenticationPrincipal Jwt jwt){
 
         return this.registerShedule.getActiveScheduleByTerapist(jwt);
+    }
+
+    @GetMapping("/active-terapist/{therapistId}")
+    private List<SShedule> getSScheduleByTerapist(@PathVariable String therapistId){
+
+        return this.registerShedule.getActiveScheduleByTerapist(therapistId);
     }
 
     @GetMapping("/contract/{contractId}/peer-therapist")
@@ -59,7 +67,15 @@ public class SheduleController {
         return this.registerShedule.getScheduleOrientedPeerTherapist(contractId);
     }
 
+    @PostMapping("/reallocate")
+    private SShedule reallocationSchedule(@RequestBody ScheduleReallocationDTO scheduleReallocationDTO){
+        return this.registerShedule.reallocationSchedule(scheduleReallocationDTO);
+    }
 
+    @DeleteMapping("/cancel/{scheduleId}")
+    private SShedule reallocationSchedule(@PathVariable String scheduleId){
+        return this.registerShedule.cancelSchedule(scheduleId);
+    }
 
     @GetMapping("/contract/{contractId}")
     private List<SShedule> getSScheduleAll(@PathVariable String contractId){
@@ -71,11 +87,6 @@ public class SheduleController {
         return this.registerShedule.getSuspendedSchedule(contractId);
     }
 
-    @DeleteMapping("/delete-schedule")
-    private SShedule delete(@RequestBody SShedule shedule){
-       // shedule.setStatus(false);
-        return this.sheduleRepository.save(shedule);
-    }
 /*
     @PostMapping("/init-shedule")
     private SShedule initShedule(@RequestBody SShedule shedule){

@@ -1,6 +1,5 @@
 package com.house58.terra.user.dao;
 
-import com.house58.terra.user.entity.Team;
 import com.house58.terra.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

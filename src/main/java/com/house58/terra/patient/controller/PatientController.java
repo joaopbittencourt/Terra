@@ -27,7 +27,7 @@ public class PatientController {
 
     @PostMapping("/save-patient")
     private Patient register(@RequestBody Patient patient){
-        return patientRepository.save(patient);
+        return patienteService.savePatient(patient);
     }
 
     @GetMapping
@@ -48,7 +48,6 @@ public class PatientController {
 
     @GetMapping("/{patientId}")
     private Patient findById(@PathVariable UUID patientId){
-        System.out.println(patientId);
         return this.patientRepository.getById(patientId);
     }
 

@@ -1,17 +1,10 @@
 package com.house58.terra.schedule.controller;
 
-import com.house58.terra.contract.entity.Contract;
-import com.house58.terra.schedule.dao.SessionRepository;
 import com.house58.terra.schedule.dto.ClinicalEncounterDTO;
 import com.house58.terra.schedule.dto.SessionDTO;
-import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.entity.Session;
-import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.schedule.service.RegisterSession;
-import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.entity.Team;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 

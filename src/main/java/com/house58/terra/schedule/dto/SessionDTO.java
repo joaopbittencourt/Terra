@@ -1,13 +1,8 @@
 package com.house58.terra.schedule.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.enumm.SessionIdEnum;
 import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.entity.Team;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import com.house58.terra.user.entity.Therapist;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
@@ -18,13 +13,13 @@ public class SessionDTO implements Serializable {
     private SessionIdEnum sessionIdEnum;
     private Timestamp date;
     private Therapy therapy;
-    private Team therapist;
+    private Therapist therapist;
     private Boolean status;
     private String description;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
-    public SessionDTO(UUID id, SessionIdEnum sessionIdEnum, Timestamp date, Therapy therapy, Team therapist, Boolean status, String description, Timestamp createdAt, Timestamp updatedAt) {
+    public SessionDTO(UUID id, SessionIdEnum sessionIdEnum, Timestamp date, Therapy therapy, Therapist therapist, Boolean status, String description, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.sessionIdEnum = sessionIdEnum;
         this.date = date;
@@ -60,11 +55,11 @@ public class SessionDTO implements Serializable {
         this.therapy = therapy;
     }
 
-    public Team getTherapist() {
+    public Therapist getTherapist() {
         return therapist;
     }
 
-    public void setTherapist(Team therapist) {
+    public void setTherapist(Therapist therapist) {
         this.therapist = therapist;
     }
 

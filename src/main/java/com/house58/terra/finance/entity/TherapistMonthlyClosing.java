@@ -1,7 +1,7 @@
 package com.house58.terra.finance.entity;
 
 import com.house58.terra.schedule.entity.Session;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.UUID;
+
 
 @Entity
 public class TherapistMonthlyClosing implements Serializable {
@@ -18,10 +19,10 @@ public class TherapistMonthlyClosing implements Serializable {
     private UUID id;
     private BigDecimal value;
     private String description;
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     private List<Session> sessionList;
-    @ManyToOne
-    private Team therapist;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Therapist therapist;
     private MovementOutput movementOutput;
     @Column(name="user_str")
     private String user;
@@ -63,11 +64,11 @@ public class TherapistMonthlyClosing implements Serializable {
         this.sessionList = sessionList;
     }
 
-    public Team getTherapist() {
+    public Therapist getTherapist() {
         return therapist;
     }
 
-    public void setTherapist(Team therapist) {
+    public void setTherapist(Therapist therapist) {
         this.therapist = therapist;
     }
 

@@ -50,4 +50,9 @@ public enum SessionIdEnum {
         }
         throw new IllegalArgumentException("Sessão inválida: " + value);
     }
+
+    @JsonCreator
+    public static SessionIdEnum fromValue(Integer value) {
+        return  SessionIdEnum.fromValue(value);
+    }
 }

@@ -1,10 +1,11 @@
 package com.house58.terra.therapy.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.house58.terra.schedule.entity.SShedule;
-import com.house58.terra.schedule.entity.Session;
-import com.house58.terra.user.entity.Team;
+import com.house58.terra.user.entity.Therapist;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-@Entity(name = "therapy")
+@Entity
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Therapy implements Serializable {
     @Id
@@ -24,10 +25,10 @@ public class Therapy implements Serializable {
 
     @ManyToMany(mappedBy = "therapies")
     @JsonIgnore
-    private Set<Team> teams;
+    private Set<Therapist> therapists;
 
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     private List<SShedule> sheduleList;
 
     public UUID getId() {
@@ -70,11 +71,11 @@ public class Therapy implements Serializable {
         this.sheduleList = sheduleList;
     }
 
-    public Set<Team> getTeams() {
-        return teams;
+    public Set<Therapist> getTherapists() {
+        return therapists;
     }
 
-    public void setTeams(Set<Team> teams) {
-        this.teams = teams;
+    public void setTherapists(Set<Therapist> therapists) {
+        this.therapists = therapists;
     }
 }

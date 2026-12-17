@@ -1,20 +1,11 @@
 package com.house58.terra.schedule.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.house58.terra.common.entity.AbstractAuditingEntity;
-import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.finance.entity.TherapistMonthlyClosing;
-import com.house58.terra.schedule.enumm.SessionIdEnum;
-import com.house58.terra.therapy.entity.Therapy;
-import com.house58.terra.user.entity.Team;
-import com.house58.terra.user.entity.User;
 import jakarta.persistence.*;
-import jakarta.transaction.Transactional;
 
 import java.sql.Timestamp;
-import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
 @Entity(name ="session")
@@ -30,7 +21,7 @@ public class Session extends AbstractAuditingEntity {
     private SShedule shedule;
     private Boolean status;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private TherapistMonthlyClosing therapistMonthlyClosingList;
     @Lob
     @Column(name = "description", columnDefinition = "TEXT")

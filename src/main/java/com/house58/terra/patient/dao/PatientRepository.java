@@ -1,9 +1,6 @@
 package com.house58.terra.patient.dao;
 
 import com.house58.terra.patient.entity.Patient;
-import com.house58.terra.schedule.entity.SShedule;
-import com.house58.terra.schedule.enumm.SessionIdEnum;
-import com.house58.terra.user.entity.Team;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
