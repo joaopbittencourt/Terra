@@ -15,17 +15,17 @@ public class HealthInsuranceController {
         this.healthInsuranceRepository = healthInsuranceRepository;
     }
     @PostMapping("/save-healthinsurance")
-    private HealthInsurance save(@RequestBody HealthInsurance healthInsurance){
+    public HealthInsurance save(@RequestBody HealthInsurance healthInsurance){
         return this.healthInsuranceRepository.save(healthInsurance);
     }
 
     @GetMapping
-    private List<HealthInsurance> findAll(){
+    public List<HealthInsurance> findAll(){
         return this.healthInsuranceRepository.findAll();
     }
 
     @DeleteMapping("/delete-healthinsurance")
-    private HealthInsurance delete(@RequestBody HealthInsurance healthInsurance){
+    public HealthInsurance delete(@RequestBody HealthInsurance healthInsurance){
         healthInsurance.setStatus(false);
         return this.healthInsuranceRepository.save(healthInsurance);
     }

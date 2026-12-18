@@ -32,7 +32,7 @@ public class DepositController {
     }
 
     @PostMapping("/healthinsurance")
-    private MovementInput registerMovimentInputOfHealthinsurance(@RequestBody DepositDTO depositDTO){
+    public MovementInput registerMovimentInputOfHealthinsurance(@RequestBody DepositDTO depositDTO){
 
         return this.receiveDeposit.registerMovemenmtHealthinsurance(
                 depositDTO.getDescription(),
@@ -44,7 +44,7 @@ public class DepositController {
     }
 
     @PostMapping("/aport")
-    private MovementInput registerMovimentInputOfAport(@RequestBody DepositDTO depositDTO){
+    public MovementInput registerMovimentInputOfAport(@RequestBody DepositDTO depositDTO){
 
         return this.receiveDeposit.registerMovemenmtAport(
                 depositDTO.getDescription(),
@@ -55,7 +55,7 @@ public class DepositController {
     }
 
     @PostMapping("/particular")
-    private MovementInput registerMovimentInputOfParticular(@RequestBody DepositDTO depositDTO){
+    public MovementInput registerMovimentInputOfParticular(@RequestBody DepositDTO depositDTO){
 
         return this.receiveDeposit.registerMovemenmtParticular(
                 depositDTO.getDescription(),
@@ -67,7 +67,7 @@ public class DepositController {
     }
 
     @PostMapping("/loan")
-    private MovementInput registerMovimentInputOfLoan(@RequestBody DepositDTO depositDTO){
+    public MovementInput registerMovimentInputOfLoan(@RequestBody DepositDTO depositDTO){
 
         return this.receiveDeposit.registerMovemenmtLoan(
                 depositDTO.getDescription(),

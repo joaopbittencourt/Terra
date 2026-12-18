@@ -13,6 +13,7 @@ import com.house58.terra.schedule.service.StartShedule;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.core.MediaType;
 import org.jetbrains.annotations.NotNull;
+import com.house58.terra.common.security.CurrentUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -27,10 +28,13 @@ public class SheduleController {
     private final SheduleRepository sheduleRepository;
     private final StartShedule startShedule;
     private final RegisterShedule registerShedule;
+    private final CurrentUserService currentUserService;
     public SheduleController(
             SheduleRepository sheduleRepository,
             StartShedule startShedule,
-            RegisterShedule registerShedule) {
+            RegisterShedule registerShedule,
+            CurrentUserService currentUserService) {
+        this.currentUserService = currentUserService;
         this.sheduleRepository = sheduleRepository;
         this.startShedule =  startShedule;
         this.registerShedule = registerShedule;
@@ -38,58 +42,64 @@ public class SheduleController {
 
     @PostMapping("register-schedule/{contractId}")
     @Consumes(MediaType.APPLICATION_JSON)
-    private List<SShedule> registerShedule(
+    public List<SShedule> registerShedule(
             @PathVariable String contractId,
             @RequestBody List<DataTherapyPatienteDTO> dataTherapyPatienteDTOList){
+        this.currentUserService.checkContractAccess(UUID.fromString(contractId));
         return this.registerShedule.register(contractId, dataTherapyPatienteDTOList);
     }
-    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPCIONIST')")
     @GetMapping("/active")
-    private List<SShedule> getSSchedule(@AuthenticationPrincipal Jwt jwt){
+    public List<SShedule> getSSchedule(@AuthenticationPrincipal Jwt jwt){
         return this.registerShedule.getActiveSchedule();
         //return this.sheduleRepository.findAll();
     }
-    @PreAuthorize("hasRole('ADMIN', 'ADMINASSISTANT', 'RECEPSIONIST', 'TERAPIST')")
+    @PreAuthorize("hasRole('TERAPIST')")
     @GetMapping("/active-terapist")
-    private List<SShedule> getSScheduleByTerapist(@AuthenticationPrincipal Jwt jwt){
-
-        return this.registerShedule.getActiveScheduleByTerapist(jwt);
+    public List<SShedule> getSScheduleByTerapist(@AuthenticationPrincipal Jwt jwt){
+        return this.registerShedule.getActiveScheduleByTerapist(this.currentUserService.requireCurrentTherapist().getId());
     }
 
     @GetMapping("/active-terapist/{therapistId}")
-    private List<SShedule> getSScheduleByTerapist(@PathVariable String therapistId){
-
-        return this.registerShedule.getActiveScheduleByTerapist(therapistId);
+    public List<SShedule> getSScheduleByTerapist(@PathVariable String therapistId){
+        UUID id = UUID.fromString(therapistId);
+        this.currentUserService.checkTherapistAccess(id);
+        return this.registerShedule.getActiveScheduleByTerapist(id);
     }
 
     @GetMapping("/contract/{contractId}/peer-therapist")
-    private List<ScheduleDTO> getSSchedulePeerThearapist(@PathVariable String contractId){
+    public List<ScheduleDTO> getSSchedulePeerThearapist(@PathVariable String contractId){
+        this.currentUserService.checkContractAccess(UUID.fromString(contractId));
         return this.registerShedule.getScheduleOrientedPeerTherapist(contractId);
     }
 
     @PostMapping("/reallocate")
-    private SShedule reallocationSchedule(@RequestBody ScheduleReallocationDTO scheduleReallocationDTO){
+    public SShedule reallocationSchedule(@RequestBody ScheduleReallocationDTO scheduleReallocationDTO){
+        this.currentUserService.checkScheduleAccess(scheduleReallocationDTO.getScheduleId());
         return this.registerShedule.reallocationSchedule(scheduleReallocationDTO);
     }
 
     @DeleteMapping("/cancel/{scheduleId}")
-    private SShedule reallocationSchedule(@PathVariable String scheduleId){
+    public SShedule reallocationSchedule(@PathVariable String scheduleId){
+        this.currentUserService.checkScheduleAccess(UUID.fromString(scheduleId));
         return this.registerShedule.cancelSchedule(scheduleId);
     }
 
     @GetMapping("/contract/{contractId}")
-    private List<SShedule> getSScheduleAll(@PathVariable String contractId){
+    public List<SShedule> getSScheduleAll(@PathVariable String contractId){
+        this.currentUserService.checkContractAccess(UUID.fromString(contractId));
         return this.registerShedule.getByContract(contractId);
     }
 
     @GetMapping("/contract/{contractId}/suspended")
-    private List<SShedule> getSScheduleSuspended(@PathVariable String contractId){
+    public List<SShedule> getSScheduleSuspended(@PathVariable String contractId){
+        this.currentUserService.checkContractAccess(UUID.fromString(contractId));
         return this.registerShedule.getSuspendedSchedule(contractId);
     }
 
 /*
     @PostMapping("/init-shedule")
-    private SShedule initShedule(@RequestBody SShedule shedule){
+    public SShedule initShedule(@RequestBody SShedule shedule){
         return this.startShedule.initSession(shedule.getContract().getPatient(), shedule.getSessionIdEnum(), shedule.getContract());
     }
 */

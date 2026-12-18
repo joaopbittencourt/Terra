@@ -21,24 +21,24 @@ public class TherapistController {
     }
 
     @GetMapping()
-    private List<Therapist> finmdAll(){
+    public List<Therapist> finmdAll(){
         return this.therapistServices.findAll();
     }
 
     @GetMapping("/therapy/{therapyId}")
-    private  List<Therapist> findAllByTherapy(@PathVariable UUID therapyId){
+    public  List<Therapist> findAllByTherapy(@PathVariable UUID therapyId){
         Therapy t = new Therapy();
         t.setId(therapyId);
         return this.therapistServices.findAllByTherapy(t);
     }
 
     @PostMapping("/save-team")
-    private Therapist save(@RequestBody Therapist therapist) throws Exception {
+    public Therapist save(@RequestBody Therapist therapist) throws Exception {
         return this.therapistServices.save(therapist);
     }
 
     @DeleteMapping("/delete-team")
-    private Therapist delete(@RequestBody Therapist therapist){
+    public Therapist delete(@RequestBody Therapist therapist){
         //team.setStatus(false);
         return this.therapistRepository.save(therapist);
     }

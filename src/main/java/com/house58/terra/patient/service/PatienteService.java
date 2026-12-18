@@ -6,6 +6,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class PatienteService {
@@ -15,9 +16,8 @@ public class PatienteService {
         this.patientRepository = patientRepository;
     }
 
-    public List<Patient> findPatientForTherapist(Jwt jwt) {
-        return patientRepository.findPatientByTherapist(jwt.getClaim("preferred_username").toString());
-
+    public List<Patient> findPatientForTherapist(UUID therapistId) {
+        return patientRepository.findPatientByTherapist(therapistId);
     }
 
     public Patient savePatient(Patient patient){

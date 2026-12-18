@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Chaves e segredos locais ###
+github
+github.pub
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.env.*

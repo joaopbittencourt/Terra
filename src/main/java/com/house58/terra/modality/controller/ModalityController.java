@@ -16,17 +16,17 @@ public class ModalityController {
         this.modalityRepository = modalityRepository;
     }
     @PostMapping("/save-modality")
-    private Modality save(@RequestBody Modality modality){
+    public Modality save(@RequestBody Modality modality){
         return this.modalityRepository.save(modality);
     }
 
     @GetMapping
-    private List<Modality> findAll(){
+    public List<Modality> findAll(){
         return this.modalityRepository.findAll();
     }
 
     @DeleteMapping("/delete-modality")
-    private Modality delete(@RequestBody Modality modality){
+    public Modality delete(@RequestBody Modality modality){
         modality.setStatus(false);
         return this.modalityRepository.save(modality);
     }

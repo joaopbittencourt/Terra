@@ -21,7 +21,7 @@ public class GuardianController {
     }
 
     @GetMapping("/cpf/{cpf}")
-    private Guardians findByCpf(@PathVariable Long cpf){
+    public Guardians findByCpf(@PathVariable Long cpf){
         return this.registerGuardian.getGuardianRepository(cpf);
     }
 }

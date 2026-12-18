@@ -21,14 +21,14 @@ public class StructuringTherapistClosingController {
     }
 
     @GetMapping("/therapist/{therapistId}")
-    private TherapistMonthlyClosing getTherapistMonthlyClosing(@PathVariable UUID therapistId){
+    public TherapistMonthlyClosing getTherapistMonthlyClosing(@PathVariable UUID therapistId){
         Therapist therapist = new Therapist();
         therapist.setId(therapistId);
         return this.structuringTherapistClosing.makeClosing(therapist);
     }
 
     @GetMapping("/therapist/{therapistId}/closes")
-    private TherapistMonthlyClosing saveTherapistMonthlyClosing(@PathVariable UUID therapistId){
+    public TherapistMonthlyClosing saveTherapistMonthlyClosing(@PathVariable UUID therapistId){
         Therapist therapist = new Therapist();
         therapist.setId(therapistId);
         return this.structuringTherapistClosing.saveClosing(therapist);

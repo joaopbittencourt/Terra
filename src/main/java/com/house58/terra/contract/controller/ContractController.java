@@ -1,5 +1,7 @@
 package com.house58.terra.contract.controller;
 
+import com.house58.terra.common.security.CurrentUserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.house58.terra.contract.dao.ContractRepository;
 import com.house58.terra.contract.dto.HealthPlanDTO;
 import com.house58.terra.contract.dto.ModalityDTO;
@@ -25,8 +27,10 @@ public class ContractController {
     private final RegisterPatient registerPatient;
     private final RegisterContract registerContract;
     private final RegisterAppointment registerAppointment;
+    private final CurrentUserService currentUserService;
     public ContractController(ContractRepository contractRepository, RegisterPatient registerPatient, RegisterContract registerContract,
-                              RegisterAppointment registerAppointment) {
+                              RegisterAppointment registerAppointment, CurrentUserService currentUserService) {
+        this.currentUserService = currentUserService;
         this.contractRepository = contractRepository;
         this.registerPatient = registerPatient;
         this.registerContract = registerContract;
@@ -34,32 +38,34 @@ public class ContractController {
     }
 
     @PostMapping("/register-contract")
-    private Contract register(@RequestBody Patient patient, @RequestBody HealthInsurance healthInsurance, @RequestBody Modality modality){
+    public Contract register(@RequestBody Patient patient, @RequestBody HealthInsurance healthInsurance, @RequestBody Modality modality){
         return this.registerContract.register(patient, healthInsurance,  modality);
     }
 
     @PostMapping("/register-plan/{patientId}")
-    private Contract registerPlan(@PathVariable UUID patientId, @RequestBody HealthPlanDTO healthPlanDTO){
+    public Contract registerPlan(@PathVariable UUID patientId, @RequestBody HealthPlanDTO healthPlanDTO){
         return registerContract.registerPlanCode(patientId, healthPlanDTO);
     }
     @PostMapping("/register-modality/{patientId}")
-    private Contract registerModality(@PathVariable UUID patientId, @RequestBody ModalityDTO modalityDTO){
+    public Contract registerModality(@PathVariable UUID patientId, @RequestBody ModalityDTO modalityDTO){
         return registerContract.registerModality(patientId, modalityDTO);
     }
 
 
     @GetMapping("/patient/{patientId}")
-    private List<Contract> getContractByPatient(@PathVariable UUID patientId){
+    public List<Contract> getContractByPatient(@PathVariable UUID patientId){
+        this.currentUserService.checkPatientAccess(patientId);
         return registerContract.findContractByPatient(patientId);
     }
 
     @PostMapping("/effectuated-contract")
-    private Contract effectuated(@RequestBody Contract contract){
+    public Contract effectuated(@RequestBody Contract contract){
         return this.registerContract.effectuated(contract);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPCIONIST')")
     @GetMapping
-    private List<Contract> findAll(){
+    public List<Contract> findAll(){
         return this.contractRepository.findAll();
     }
 

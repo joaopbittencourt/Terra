@@ -24,12 +24,12 @@ public class BankAccountController {
     }
 
     @PostMapping
-    private BankAccount registerBankAccount(@RequestBody BankAccount bankAccount){
+    public BankAccount registerBankAccount(@RequestBody BankAccount bankAccount){
         return this.bankAccountService.save(bankAccount);
     }
 
     @GetMapping
-    private List<BankAccount> getAll(){
+    public List<BankAccount> getAll(){
         return  this.bankAccountService.getAll();
     }
 }

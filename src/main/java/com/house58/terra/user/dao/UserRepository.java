@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
-    @Query("SELECT u FROM user_operator u WHERE u.email like CONCAT('%',:email,'%') ORDER BY u.id LIMIT 1")
+    @Query("SELECT u FROM user_operator u WHERE LOWER(u.email) = LOWER(:email)")
     User findUserByEmail(@Param("email") String email);
+
+    @Query("SELECT u FROM user_operator u WHERE u.keycloakId = :keycloakId")
+    User findUserByKeycloakId(@Param("keycloakId") String keycloakId);
 }

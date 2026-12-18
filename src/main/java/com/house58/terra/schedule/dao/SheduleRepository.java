@@ -27,8 +27,15 @@ public interface SheduleRepository extends JpaRepository<SShedule, UUID> {
     @Query("SELECT u FROM SShedule u WHERE u.scheduleStatusEnum != %:Status%  ")
     List<SShedule> findSheduleNotStatus(@Param("Status") ScheduleStatusEnum scheduleStatusEnum);
 
-    @Query("SELECT u FROM SShedule u  WHERE u.scheduleStatusEnum = %:Active% AND u.therapist.email like  CONCAT('%',:therapist,'%')  ")
-    List<SShedule> findSheduleActiveByTerapist(@Param("therapist") String therapist, @Param("Active") ScheduleStatusEnum scheduleStatusEnum);
+    // Comparação exata: LIKE '%x%' fazia "ana" casar com "mariana@..." e expunha agenda de outro terapeuta
+    @Query("SELECT u FROM SShedule u  WHERE u.scheduleStatusEnum = :Active AND u.therapist.id = :therapistId ")
+    List<SShedule> findSheduleActiveByTerapistId(@Param("therapistId") UUID therapistId, @Param("Active") ScheduleStatusEnum scheduleStatusEnum);
+
+    @Query("SELECT COUNT(s) > 0 FROM SShedule s WHERE s.contract.id = :contractId AND s.therapist.id = :therapistId")
+    boolean existsByContractAndTherapist(@Param("contractId") UUID contractId, @Param("therapistId") UUID therapistId);
+
+    @Query("SELECT COUNT(s) > 0 FROM SShedule s WHERE s.contract.patient.id = :patientId AND s.therapist.id = :therapistId")
+    boolean existsByPatientAndTherapist(@Param("patientId") UUID patientId, @Param("therapistId") UUID therapistId);
 
     @Query("SELECT u FROM SShedule u  WHERE u.scheduleStatusEnum = %:Active% AND u.therapist = :therapist  ")
     List<SShedule> findSheduleActiveByTerapist(@Param("therapist") Therapist therapist, @Param("Active") ScheduleStatusEnum scheduleStatusEnum);

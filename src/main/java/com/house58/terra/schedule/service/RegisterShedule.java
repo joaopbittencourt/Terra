@@ -145,13 +145,8 @@ public class RegisterShedule {
         throw new RuntimeException("Contrato não encontrado");
     }
 
-    public  List<SShedule> getActiveScheduleByTerapist(Jwt jwt){
-        return this.sheduleRepository.findSheduleActiveByTerapist(jwt.getClaim("preferred_username").toString(), ScheduleStatusEnum.ACTIVE);
-    }
-
-    public  List<SShedule> getActiveScheduleByTerapist(String therapistId){
-        Therapist therapist = this.therapistRepository.getById(UUID.fromString(therapistId));
-        return this.sheduleRepository.findSheduleActiveByTerapist(therapist, ScheduleStatusEnum.ACTIVE);
+    public  List<SShedule> getActiveScheduleByTerapist(UUID therapistId){
+        return this.sheduleRepository.findSheduleActiveByTerapistId(therapistId, ScheduleStatusEnum.ACTIVE);
     }
 
     public List<ScheduleDTO> getScheduleOrientedPeerTherapist(String contractId){

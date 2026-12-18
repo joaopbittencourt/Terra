@@ -17,17 +17,17 @@ public class TherapyController {
     }
 
     @GetMapping()
-    private List<Therapy> get(){
+    public List<Therapy> get(){
         return this.therapyRepository.findAll();
     }
 
     @PostMapping("/save-therapy")
-    private Therapy save(@RequestBody Therapy therapy){
+    public Therapy save(@RequestBody Therapy therapy){
         return this.therapyRepository.save(therapy);
     }
 
     @DeleteMapping("/delete-therapy")
-    private Therapy delete(@RequestBody Therapy therapy){
+    public Therapy delete(@RequestBody Therapy therapy){
         therapy.setActive(false);
         return this.therapyRepository.save(therapy);
     }

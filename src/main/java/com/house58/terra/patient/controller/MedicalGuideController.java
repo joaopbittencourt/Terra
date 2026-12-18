@@ -21,7 +21,7 @@ public class MedicalGuideController {
     }
 
     @GetMapping("/")
-    private List<MedicalGuide> findAll(){
+    public List<MedicalGuide> findAll(){
         return this.medicalGuideRegistration.listAll();
     }
 

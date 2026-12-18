@@ -1,5 +1,6 @@
 package com.house58.terra.schedule.service;
 
+import com.house58.terra.common.security.CurrentUserService;
 import com.house58.terra.contract.dao.ContractRepository;
 import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.patient.dao.PatientRepository;
@@ -17,7 +18,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -34,6 +37,7 @@ public class RegisterSession {
     private final TherapyRepository therapyRepository;
     private final TherapistRepository therapistRepository;
     private final ContractRepository contractRepository;
+    private final CurrentUserService currentUserService;
 
 
     public RegisterSession(PatientRepository patientRepository,
@@ -41,13 +45,15 @@ public class RegisterSession {
                            SheduleRepository sheduleRepository,
                            TherapyRepository therapyRepository,
                            TherapistRepository therapistRepository,
-                           ContractRepository contractRepository) {
+                           ContractRepository contractRepository,
+                           CurrentUserService currentUserService) {
         this.patientRepository = patientRepository;
         this.sessionRepository = sessionRepository;
         this.sheduleRepository = sheduleRepository;
         this.therapyRepository = therapyRepository;
         this.therapistRepository = therapistRepository;
         this.contractRepository = contractRepository;
+        this.currentUserService = currentUserService;
 
     }
 
@@ -55,43 +61,45 @@ public class RegisterSession {
 
     public Session registerSession(ClinicalEncounterDTO clinicalEncounterDTO, Jwt jwt){
 
-        SShedule shedule1 = this.sheduleRepository.getById(UUID.fromString(clinicalEncounterDTO.sscheduleId()));
-
-        if(shedule1 == null){
-            throw new RuntimeException("Sessao não registrada");
-        }
+        SShedule shedule1 = this.sheduleRepository.findById(UUID.fromString(clinicalEncounterDTO.sscheduleId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sessao não registrada"));
 
         if(shedule1.getContract() == null || !shedule1.getContract().getStatus()){
             throw new RuntimeException("Contrato inativo ou inexistente");
         }
-        Therapist therapist = this.therapistRepository.getById(shedule1.getTherapist().getId());
+        Therapist therapist = shedule1.getTherapist();
 
         boolean otherTeam = false;
-        boolean idAmin = this.getRealmRolesDoUsuarioAtual().contains("ADMIN");
-        /*
-        if(!idAmin && !therapist.getEmail().equals(jwt.getClaim("preferred_username"))){
+        boolean idAmin = this.currentUserService.isAdmin();
 
+        if(!idAmin){
+            // Só terapeutas registram evolução clínica. O terapeuta do agendamento pode registrar;
+            // outro terapeuta só pode se também atender o mesmo contrato (fica identificado na descrição).
+            Therapist loggedTherapist = this.currentUserService.requireCurrentTherapist();
 
-            therapist = this.therapistRepository.findTeamByEmail(jwt.getClaim("preferred_username"));
-
-            if(null == therapist || !therapist.getActive()){
-                throw new RuntimeException("Terapeuta invalido");
+            if(loggedTherapist.getActive() == null || !loggedTherapist.getActive()){
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Terapeuta inativo");
             }
 
-            otherTeam = true;
+            if(therapist == null || !loggedTherapist.getId().equals(therapist.getId())){
+                if(!this.sheduleRepository.existsByContractAndTherapist(shedule1.getContract().getId(), loggedTherapist.getId())){
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Terapeuta sem vínculo com este paciente");
+                }
+                therapist = loggedTherapist;
+                otherTeam = true;
+            }
         }
 
-         */
         Contract contract = this.contractRepository.getById(shedule1.getContract().getId());
         Session session = new Session();
         session.setShedule(shedule1);
         if(idAmin){
-            session.setDescription(jwt.getClaim("preferred_username")+ "(INTERNO): " +clinicalEncounterDTO.description());
+            session.setDescription(this.currentUserService.auditName()+ "(INTERNO): " +clinicalEncounterDTO.description());
         }else{
-            session.setDescription((otherTeam ? therapist.getName().toUpperCase()+": " : "") + clinicalEncounterDTO.description());
+            session.setDescription((otherTeam ? Objects.toString(therapist.getName(), "").toUpperCase()+": " : "") + clinicalEncounterDTO.description());
         }
 
-        session.setUser(this.getUsuarioAtual());
+        session.setUser(this.currentUserService.auditName());
 
         session.setDate( clinicalEncounterDTO.date() != null ? clinicalEncounterDTO.date() : this.getDateBySessionEnum(shedule1.getSessionIdEnum()));
         session.setCreatedAt(Timestamp.from(Instant.now()));

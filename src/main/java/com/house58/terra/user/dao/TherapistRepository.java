@@ -13,8 +13,11 @@ import java.util.UUID;
 @EnableJpaRepositories
 public interface TherapistRepository extends JpaRepository<Therapist, UUID> {
 
-    @Query("SELECT u FROM Therapist u WHERE u.email like CONCAT('%',:therapist,'%') ORDER BY u.id LIMIT 1")
-    Therapist findTeamByEmail(@Param("therapist") String therapist);
+    @Query("SELECT u FROM Therapist u WHERE LOWER(u.email) = LOWER(:email)")
+    Therapist findTeamByEmail(@Param("email") String email);
+
+    @Query("SELECT u FROM Therapist u WHERE u.keycloakId = :keycloakId")
+    Therapist findByKeycloakId(@Param("keycloakId") String keycloakId);
 
     @Query("SELECT u from Therapist u WHERE :therapy MEMBER OF u.therapies ")
     List<Therapist> findTeamByTherapy(@Param("therapy") Therapy therapy);

@@ -10,9 +10,9 @@ import java.util.UUID;
 
 public interface PatientRepository extends JpaRepository<Patient, UUID> {
 
-    @Query("SELECT p FROM Patient p " +
+    @Query("SELECT DISTINCT p FROM Patient p " +
             "INNER JOIN Contract c ON c.patient.id = p.id  " +
             "INNER JOIN SShedule s ON s.contract.id = c.id  " +
-            "WHERE s.therapist.email like  CONCAT('%',:therapist,'%') ")
-    List<Patient> findPatientByTherapist(@Param("therapist") String therapist);
+            "WHERE s.therapist.id = :therapistId ")
+    List<Patient> findPatientByTherapist(@Param("therapistId") UUID therapistId);
 }

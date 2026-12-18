@@ -16,12 +16,12 @@ public class ServicePackageController {
     }
 
     @PostMapping("save-service-package")
-    private ServicePackage save(@RequestBody ServicePackage servicePackage){
+    public ServicePackage save(@RequestBody ServicePackage servicePackage){
         return this.servicePackageService.Register(servicePackage);
     }
 
     @GetMapping()
-    private List<ServicePackage> findAll(){
+    public List<ServicePackage> findAll(){
         return this.servicePackageService.findAll();
     }
 
