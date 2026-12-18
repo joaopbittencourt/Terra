@@ -10,14 +10,14 @@ import com.house58.terra.schedule.dto.ScheduleReallocationDTO;
 import com.house58.terra.schedule.entity.SShedule;
 import com.house58.terra.schedule.service.RegisterShedule;
 import com.house58.terra.schedule.service.StartShedule;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.core.MediaType;
 import org.jetbrains.annotations.NotNull;
 import com.house58.terra.common.security.CurrentUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -29,6 +29,7 @@ public class SheduleController {
     private final StartShedule startShedule;
     private final RegisterShedule registerShedule;
     private final CurrentUserService currentUserService;
+    private static final int MAX_SCHEDULES_PER_REQUEST = 100;
     public SheduleController(
             SheduleRepository sheduleRepository,
             StartShedule startShedule,
@@ -40,12 +41,15 @@ public class SheduleController {
         this.registerShedule = registerShedule;
     }
 
-    @PostMapping("register-schedule/{contractId}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @PostMapping(value = "register-schedule/{contractId}", consumes = "application/json")
     public List<SShedule> registerShedule(
             @PathVariable String contractId,
             @RequestBody List<DataTherapyPatienteDTO> dataTherapyPatienteDTOList){
         this.currentUserService.checkContractAccess(UUID.fromString(contractId));
+        if (dataTherapyPatienteDTOList == null || dataTherapyPatienteDTOList.size() > MAX_SCHEDULES_PER_REQUEST) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Informe entre 1 e " + MAX_SCHEDULES_PER_REQUEST + " agendamentos por requisição");
+        }
         return this.registerShedule.register(contractId, dataTherapyPatienteDTOList);
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPCIONIST')")

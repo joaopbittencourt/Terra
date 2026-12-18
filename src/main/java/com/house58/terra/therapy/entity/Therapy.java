@@ -28,6 +28,8 @@ public class Therapy implements Serializable {
     private Set<Therapist> therapists;
 
 
+    // Não serializar: expunha agendamentos (e pacientes) de toda a clínica em GET /therapy
+    @JsonIgnore
     @OneToMany(fetch = FetchType.LAZY)
     private List<SShedule> sheduleList;
 

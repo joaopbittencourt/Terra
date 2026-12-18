@@ -67,9 +67,22 @@ public class CurrentUserService {
 
     /** Nome legível para trilhas de auditoria: preferred_username, ou o sub se não houver. */
     public String auditName() {
-        Jwt jwt = jwt();
+        return currentAuditName().orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario não autenticado"));
+    }
+
+    /**
+     * Versão estática para quem não recebe este serviço por injeção (ex.: AuditorAware).
+     * Vazio quando não há usuário autenticado com JWT.
+     */
+    public static Optional<String> currentAuditName() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+            return Optional.empty();
+        }
         String username = jwt.getClaimAsString("preferred_username");
-        return username != null ? username : jwt.getSubject();
+        return Optional.of(username != null ? username : jwt.getSubject());
     }
 
     public String email() {

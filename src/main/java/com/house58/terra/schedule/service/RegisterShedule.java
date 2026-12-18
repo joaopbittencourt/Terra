@@ -208,7 +208,7 @@ public class RegisterShedule {
         SShedule s = this.sheduleRepository.save(scheduleRealocate);
 
         if(s == null)
-            throw new RuntimeException("Erro ao reagendar o sessão do "+schedule.getContract().getPatient().getFirstName());
+            throw new RuntimeException("Erro ao reagendar a sessão " + schedule.getId());
 
         schedule.setScheduleStatusEnum(ScheduleStatusEnum.CANCELLED);
         schedule.setUpdatedAt(Timestamp.from(Instant.now()));

@@ -1,5 +1,6 @@
 package com.house58.terra.finance.service;
 
+import com.house58.terra.common.security.CurrentUserService;
 import com.house58.terra.contract.entity.Contract;
 import com.house58.terra.finance.dao.MovementInputRepository;
 import com.house58.terra.finance.entity.BankAccount;
@@ -100,11 +101,8 @@ public class ReceiveDeposit {
     }
 
     public String getUsuarioAtual() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("Usuario não autenticado");
-        }
-        return authentication.getPrincipal().toString();
+        // Antes gravava authentication.getPrincipal().toString(), que para JWT é "Jwt@hash"
+        return CurrentUserService.currentAuditName()
+                .orElseThrow(() -> new RuntimeException("Usuario não autenticado"));
     }
 }

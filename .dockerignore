@@ -1,0 +1,13 @@
+# Nunca enviar para o contexto de build: segredos, histórico git e artefatos locais
+.git
+.idea
+*.iml
+out/
+target/
+github
+github.pub
+*.pem
+*.key
+.env
+.env.*
+.claude/

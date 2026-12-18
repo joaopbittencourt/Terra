@@ -5,7 +5,10 @@ import com.house58.terra.therapy.dao.TherapyRepository;
 import com.house58.terra.therapy.entity.Therapy;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/therapy")
@@ -26,8 +29,10 @@ public class TherapyController {
         return this.therapyRepository.save(therapy);
     }
 
-    @DeleteMapping("/delete-therapy")
-    public Therapy delete(@RequestBody Therapy therapy){
+    // Exclusão lógica pelo id: o corpo da requisição não é mais gravado no banco
+    @DeleteMapping("/delete-therapy/{id}")
+    public Therapy delete(@PathVariable UUID id){
+        Therapy therapy = this.therapyRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Terapia não encontrada"));
         therapy.setActive(false);
         return this.therapyRepository.save(therapy);
     }

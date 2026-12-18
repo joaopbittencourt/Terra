@@ -10,13 +10,19 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Converte o JWT do Keycloak em autenticação do Spring.
+ *
+ * Os papéis vêm apenas de realm_access.roles, que só o administrador do Keycloak atribui.
+ * (Antes também eram lidos os papéis do client "account", o que não deve conceder acesso à API.)
+ * Os papéis do realm são usados como estão, então devem se chamar ROLE_ADMIN, ROLE_TERAPIST etc.
+ */
 @Component
 public class JwtConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
@@ -28,11 +34,11 @@ public class JwtConverter implements Converter<Jwt, AbstractAuthenticationToken>
         this.properties = properties;
     }
 
-    //@Override
+    @Override
     public AbstractAuthenticationToken convert(Jwt jwt) {
         Collection<GrantedAuthority> authorities = Stream.concat(
                 jwtGrantedAuthoritiesConverter.convert(jwt).stream(),
-                extractResourceRoles(jwt).stream()).collect(Collectors.toSet());
+                extractRealmRoles(jwt).stream()).collect(Collectors.toSet());
         return new JwtAuthenticationToken(jwt, authorities, getPrincipalClaimName(jwt));
     }
 
@@ -43,47 +49,16 @@ public class JwtConverter implements Converter<Jwt, AbstractAuthenticationToken>
         }
         return jwt.getClaim(claimName);
     }
-/*
-    private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
-        Map<String, Object> resourceAccess = jwt.getClaim("realm_access");
-        Map<String, Object> resource;
-        Collection<String> resourceRoles;
 
-        if (resourceAccess == null
-                || (resource = (Map<String, Object>) resourceAccess.get(properties.getResourceId())) == null
-                || (resourceRoles = (Collection<String>) resource.get("roles")) == null) {
+    @SuppressWarnings("unchecked")
+    private Set<SimpleGrantedAuthority> extractRealmRoles(Jwt jwt) {
+        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
+        if (realmAccess == null || !(realmAccess.get("roles") instanceof Collection<?> roles)) {
             return Set.of();
         }
-        return resourceRoles.stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+        return ((Collection<Object>) roles).stream()
+                .map(String::valueOf)
+                .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());
     }
-*/
-    private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
-        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-        Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
-
-        Collection<String> allRoles = new ArrayList<>();
-        Collection<String> resourceRoles;
-        Collection<String> realmRoles;
-
-        if (resourceAccess != null && resourceAccess.get("account") != null) {
-            Map<String, Object> accountAccess = (Map<String, Object>) resourceAccess.get("account");
-            if (accountAccess.containsKey("roles")) {
-                resourceRoles = (Collection<String>) accountAccess.get("roles");
-                allRoles.addAll(resourceRoles);
-            }
-        }
-
-        if (realmAccess != null && realmAccess.containsKey("roles")) {
-            realmRoles = (Collection<String>) realmAccess.get("roles");
-            allRoles.addAll(realmRoles);
-        }
-
-        final Set<SimpleGrantedAuthority> collect = allRoles.stream()
-                .map(role -> new SimpleGrantedAuthority( role))
-                .collect(Collectors.toSet());
-        return collect;
-    }
-
 }

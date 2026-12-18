@@ -4,7 +4,10 @@ import com.house58.terra.healthinsurance.dao.HealthInsuranceRepository;
 import com.house58.terra.healthinsurance.entity.HealthInsurance;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import java.util.UUID;
 
 @RestController 
 @RequestMapping("/healthinsurance")
@@ -24,8 +27,9 @@ public class HealthInsuranceController {
         return this.healthInsuranceRepository.findAll();
     }
 
-    @DeleteMapping("/delete-healthinsurance")
-    public HealthInsurance delete(@RequestBody HealthInsurance healthInsurance){
+    @DeleteMapping("/delete-healthinsurance/{id}")
+    public HealthInsurance delete(@PathVariable UUID id){
+        HealthInsurance healthInsurance = this.healthInsuranceRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Plano não encontrado"));
         healthInsurance.setStatus(false);
         return this.healthInsuranceRepository.save(healthInsurance);
     }

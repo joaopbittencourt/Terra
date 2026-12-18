@@ -1,24 +1,43 @@
-# Stage 1: Build the application
-FROM maven:3.9.6-eclipse-temurin-22-alpine AS build
+# syntax=docker/dockerfile:1
+
+# ---------------------------------------------------------------------------
+# Etapa 1: build com Maven
+# O repositório local (~/.m2) fica num cache do BuildKit, então as dependências
+# só são baixadas de novo quando o pom.xml muda.
+# ---------------------------------------------------------------------------
+FROM maven:3.9.9-eclipse-temurin-22 AS build
+WORKDIR /build
+
+COPY pom.xml .
+COPY src src
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -q -DskipTests package \
+ && cp target/terra-*.war app.war
+
+# Separa o war em camadas (dependências, loader, código da aplicação) para que
+# um rebuild só troque a camada do código, e não as dezenas de MB de libs.
+RUN java -Djarmode=tools -jar app.war extract --layers --launcher --destination extracted
+
+# ---------------------------------------------------------------------------
+# Etapa 2: execução só com a JRE, como usuário sem privilégios
+# ---------------------------------------------------------------------------
+FROM eclipse-temurin:22-jre
 WORKDIR /app
-COPY . .
-RUN mvn clean package && java -jar
 
-# Stage 2: Create the runtime image
-FROM eclipse-temurin:22
-WORKDIR /app
+RUN groupadd --system terra \
+ && useradd --system --gid terra --no-create-home --shell /usr/sbin/nologin terra
 
-# FIX: Ensure you are copying the fat executttable jar, not the .jar.original file
-COPY -- from=build /out/artifacts/terra_jar/terra.jar app.jar
+# Da camada que menos muda para a que mais muda
+COPY --from=build --chown=terra:terra /build/extracted/dependencies/ ./
+COPY --from=build --chown=terra:terra /build/extracted/spring-boot-loader/ ./
+COPY --from=build --chown=terra:terra /build/extracted/snapshot-dependencies/ ./
+COPY --from=build --chown=terra:terra /build/extracted/application/ ./
 
+USER terra
 EXPOSE 3000
-ENTRYPOINT ["java", "-jar", "app.jar"]
 
+# A JVM usa até 75% da memória do container; JAVA_OPTS permite ajustes no deploy.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError" \
+    JAVA_OPTS=""
 
-FROM eclipse-temurin:17
-
-ARG DEPENDENCY=target/dependency
-COPY ${DEPENDENCY}/BOOT-INF/lib /app/lib
-COPY ${DEPENDENCY}/META-INF /app/META-INF
-COPY ${DEPENDENCY}/BOOT-INF/classes /app
-ENTRYPOINT ["java","-cp","app:app/lib/*","hello.Application"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS org.springframework.boot.loader.launch.WarLauncher"]

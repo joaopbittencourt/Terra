@@ -49,8 +49,9 @@ public class PatientController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINASSISTANT', 'RECEPCIONIST')")
-    @DeleteMapping("/delete-patient")
-    public Patient remove(@RequestBody Patient patient){
+    @DeleteMapping("/delete-patient/{patientId}")
+    public Patient remove(@PathVariable UUID patientId){
+        Patient patient = this.patientRepository.findById(patientId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado"));
         patient.setStatus(false);
         return this.patientRepository.save(patient);
     }

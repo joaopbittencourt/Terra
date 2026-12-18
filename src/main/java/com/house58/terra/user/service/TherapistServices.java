@@ -1,5 +1,6 @@
 package com.house58.terra.user.service;
 
+import com.house58.terra.common.security.CurrentUserService;
 import com.house58.terra.schedule.dao.SheduleRepository;
 import com.house58.terra.schedule.enumm.ScheduleStatusEnum;
 import com.house58.terra.therapy.dao.TherapyRepository;
@@ -20,8 +21,11 @@ public class TherapistServices {
     private  final TherapistRepository therapistRepository;
     private final SheduleRepository sheduleRepository;
     private final TherapyRepository therapyRepository;
+    private final CurrentUserService currentUserService;
 
-    public TherapistServices(TherapistRepository therapistRepository, SheduleRepository sheduleRepository, TherapyRepository therapyRepository) {
+    public TherapistServices(TherapistRepository therapistRepository, SheduleRepository sheduleRepository, TherapyRepository therapyRepository,
+                             CurrentUserService currentUserService) {
+        this.currentUserService = currentUserService;
         this.therapistRepository = therapistRepository;
         this.sheduleRepository = sheduleRepository;
         this.therapyRepository = therapyRepository;
@@ -30,11 +34,13 @@ public class TherapistServices {
     public Therapist save(Therapist therapist) throws Exception {
         Optional<Therapist> t;
         Therapist therapistNow;
+        Therapist existing = null;
          if(null != therapist.getId() ){
             t =  this.therapistRepository.findById(therapist.getId());
             if(!t.isPresent())
                 throw new Exception("Terapeuta não encontrado");
             therapistNow = t.get();
+            existing = therapistNow;
             List<String> l = new ArrayList<>();
             l.addAll(List.of(therapistNow.getSession().split(",")));
             List<String> negativeSession = l.stream().filter(s -> {
@@ -61,6 +67,15 @@ public class TherapistServices {
         therapistNow.setRemuneration(therapist.getRemuneration());
         therapistNow.setEmail(therapist.getEmail());
         therapistNow.setLastModify(Timestamp.from(Instant.now()));
+
+        // Dados de remuneração e vínculo com o Keycloak só podem ser alterados por ADMIN.
+        if (!this.currentUserService.isAdmin()) {
+            therapistNow.setRemuneration(existing != null ? existing.getRemuneration() : null);
+            therapistNow.setPercentage(existing != null ? existing.getPercentage() : null);
+            therapistNow.setContractType(existing != null ? existing.getContractType() : null);
+            therapistNow.setBillingMode(existing != null ? existing.getBillingMode() : null);
+            therapistNow.setKeycloakId(existing != null ? existing.getKeycloakId() : null);
+        }
         return this.therapistRepository.save(therapistNow);
     }
 

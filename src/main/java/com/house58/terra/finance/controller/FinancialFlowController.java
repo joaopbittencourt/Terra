@@ -2,7 +2,6 @@ package com.house58.terra.finance.controller;
 
 import com.house58.terra.finance.entity.FinancialFlow;
 import com.house58.terra.finance.service.FinancialFlowService;
-import jakarta.ws.rs.PathParam;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

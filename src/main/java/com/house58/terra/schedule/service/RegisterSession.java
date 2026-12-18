@@ -183,12 +183,9 @@ public class RegisterSession {
 
 
     public String getUsuarioAtual() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("Usuario não autenticado");
-        }
-        return authentication.getPrincipal().toString();
+        // Antes gravava authentication.getPrincipal().toString(), que para JWT é "Jwt@hash"
+        return CurrentUserService.currentAuditName()
+                .orElseThrow(() -> new RuntimeException("Usuario não autenticado"));
     }
 
 }
