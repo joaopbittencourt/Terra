@@ -36,7 +36,27 @@ COPY --from=build --chown=terra:terra /build/extracted/application/ ./
 USER terra
 EXPOSE 3000
 
-# A JVM usa até 75% da memória do container; JAVA_OPTS permite ajustes no deploy.
+# ---------------------------------------------------------------------------
+# Variáveis de ambiente
+#
+# Obrigatórias: informe no deploy (docker run -e / --env-file, compose, k8s Secret).
+# Não ficam definidas na imagem porque são segredos ou dependem do ambiente:
+# um ENV aqui ficaria gravado na imagem e visível em `docker inspect`/`docker history`.
+#   DB_URL           URL JDBC do Postgres (ex.: jdbc:postgresql://db:5432/terra)
+#   DB_USER          usuário do banco
+#   DB_PASSWORD      senha do banco
+#   KEYCLOAK_URL     issuer do realm (ex.: https://auth.exemplo.com/realms/terra)
+#   KEYCLOAK_SECRET  client secret do client "terra-app" no Keycloak
+# ---------------------------------------------------------------------------
+
+# Opcionais: valores padrão de produção, sobrescreva com -e quando precisar.
+ENV SPRING_PROFILES_ACTIVE="" \
+    JPA_DDL_AUTO="none" \
+    JPA_SHOW_SQL="false" \
+    API_DOCS_ENABLED="false" \
+    JWT_ALLOWED_CLIENTS="terra-app"
+
+# JVM: usa até 75% da memória do container; JAVA_OPTS permite ajustes no deploy.
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError" \
     JAVA_OPTS=""
 
